@@ -76,12 +76,12 @@ function AuthenticatedWorkspace({ route }: { readonly route: AppRoute }) {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto max-w-7xl px-4 py-7 focus:outline-none sm:px-6 lg:px-8"
+        className="mx-auto max-w-6xl px-4 py-8 focus:outline-none sm:px-6 lg:px-8 lg:py-10"
       >
         {recoveredFromCorruption ? (
           <div
             role="status"
-            className="mb-6 flex items-center gap-2.5 rounded-2xl border border-warn-border/45 bg-warn-bg px-4 py-3 text-xs font-medium text-warn-fg"
+            className="mb-6 flex items-center gap-2.5 rounded-2xl bg-warn-bg px-4 py-3 text-xs font-medium text-warn-fg"
           >
             <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
@@ -110,10 +110,10 @@ function AuthenticatedWorkspace({ route }: { readonly route: AppRoute }) {
         ) : null}
       </main>
 
-      <footer className="mt-14 border-t border-line/80 bg-card/70 py-6">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 text-xs text-ink-muted sm:px-6 lg:px-8">
-          <span>Road to B2 · Plan intensivo de 15 días para iTEP Academic-Plus</span>
-          <span>Tu progreso se sincroniza automáticamente en tu cuenta</span>
+      <footer className="mt-16 border-t border-line/60 py-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 text-xs text-ink-muted sm:px-6 lg:px-8">
+          <span>Road to B2 · Plan de 15 días para el examen iTEP</span>
+          <span>Tu avance se guarda automáticamente</span>
         </div>
       </footer>
 

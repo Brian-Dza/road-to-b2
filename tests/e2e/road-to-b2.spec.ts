@@ -71,7 +71,7 @@ async function signUpFreshTestAccount(
   await page.locator("#signup-name").fill(displayName);
   await page.locator("#signup-email").fill(email);
   await page.locator("#signup-password").fill(password);
-  await page.getByRole("button", { name: "Crear cuenta y comenzar Bootcamp" }).click();
+  await page.getByRole("button", { name: "Crear cuenta y empezar" }).click();
   await expect(
     page.getByRole("heading", { name: new RegExp(`Hola,\\s*${displayName}`) }),
   ).toBeVisible({
@@ -89,9 +89,9 @@ test.describe("Road to B2 — Verificación E2E Integral en Chromium Real", () =
 
     await signUpFreshTestAccount(page, "Estudiante Escenario 1");
 
-    await page.getByRole("link", { name: "Cimientos A1–B1" }).click();
+    await page.getByRole("link", { name: "Base A1–B1" }).click();
     await expect(page).toHaveURL(/#\/foundations$/);
-    await expect(page.getByRole("heading", { name: "Cimientos de inglés" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Base de inglés A1–B1" })).toBeVisible();
 
     // Responder #1 con acierto (diag-q01 -> C: "stays")
     await page.locator('label:has(input[name="diag-diag-q01"][value="C"])').click();
@@ -125,12 +125,12 @@ test.describe("Road to B2 — Verificación E2E Integral en Chromium Real", () =
     await expect(page.getByText(/Puntaje:\s*67%/)).toBeVisible();
 
     const recommendedCapsuleButton = page
-      .getByRole("button", { name: /A1 · Core Clause Order, Be vs\. Have & Present Aspect/ })
+      .getByRole("button", { name: /A1 · Orden de las frases y presente básico/ })
       .first();
     await expect(recommendedCapsuleButton).toBeVisible();
 
-    // Captura 2: Cimientos A1–B1 mostrando diagnóstico guardado y explicaciones en español
-    await page.evaluate(() => window.scrollTo({ top: 380, behavior: "instant" }));
+    // Captura 2: Base A1–B1 mostrando diagnóstico guardado y explicaciones en español
+    await page.evaluate(() => window.scrollTo({ top: 320, behavior: "instant" }));
     await page.screenshot({
       path: join(WALKTHROUGH_SCREENSHOT_DIR, "screenshot-foundations.png"),
     });
@@ -139,10 +139,10 @@ test.describe("Road to B2 — Verificación E2E Integral en Chromium Real", () =
     await recommendedCapsuleButton.click();
     await expect(page).toHaveURL(/#\/foundations\/a1-core-structures$/);
     await expect(
-      page.getByRole("heading", { name: "Core Clause Order, Be vs. Have & Present Aspect" }).last(),
+      page.getByRole("heading", { name: "Orden de las frases y presente básico" }).last(),
     ).toBeVisible();
     await expect(page.getByText("Regla esencial")).toBeVisible();
-    await expect(page.getByText("Cómo te ayuda en iTEP B2")).toBeVisible();
+    await expect(page.getByText("Cómo te ayuda en el examen")).toBeVisible();
 
     // Responder micro-quiz de la cápsula
     await page
@@ -159,10 +159,10 @@ test.describe("Road to B2 — Verificación E2E Integral en Chromium Real", () =
     await expect(page.getByText(/Resultado:\s*2\s*\/\s*5\s*aciertos/)).toBeVisible();
 
     // Marcar cápsula como Dominado y verificar actualización visual
-    await page.getByRole("button", { name: "Marcar como dominada" }).click();
+    await page.getByRole("button", { name: "Marcar como dominado" }).click();
 
     const capsuleStatusGroup = page.getByRole("group", {
-      name: "Estado de dominio para Core Clause Order, Be vs. Have & Present Aspect",
+      name: "Estado de dominio para Orden de las frases y presente básico",
     });
     await expect(capsuleStatusGroup.getByRole("button", { name: "Dominado" })).toHaveAttribute(
       "aria-pressed",
@@ -171,7 +171,7 @@ test.describe("Road to B2 — Verificación E2E Integral en Chromium Real", () =
 
     const capsuleSelectorCard = page
       .getByRole("tabpanel")
-      .locator("button", { hasText: "Core Clause Order, Be vs. Have & Present Aspect" })
+      .locator("button", { hasText: "Orden de las frases y presente básico" })
       .first();
     await expect(capsuleSelectorCard).toContainText("Dominado");
 
@@ -186,7 +186,7 @@ test.describe("Road to B2 — Verificación E2E Integral en Chromium Real", () =
 
     await signUpFreshTestAccount(page, "Estudiante Escenario 2");
 
-    // 1. Verificar las 3 Etapas y las 15 tarjetas de días completas
+    // 1. Verificar las 3 Etapas y las 15 filas de días completas
     await expect(page.getByRole("heading", { name: /Etapa 1 · Días 1 al 5/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: /Etapa 2 · Días 6 al 10/ })).toBeVisible();
     await expect(page.getByRole("heading", { name: /Etapa 3 · Días 11 al 15/ })).toBeVisible();
@@ -225,9 +225,13 @@ test.describe("Road to B2 — Verificación E2E Integral en Chromium Real", () =
     await expect(page).toHaveURL(/#\/day\/1$/);
     await expect(
       page.getByRole("heading", {
-        name: /Día 1: Complex Clause Architecture & Academic Inference/,
+        name: /Día 1: Frases complejas y lectura con intención/,
       }),
     ).toBeVisible();
+
+    await page.screenshot({
+      path: join(WALKTHROUGH_SCREENSHOT_DIR, "screenshot-day01-grammar.png"),
+    });
 
     // --- HABILIDAD 1: GRAMMAR (Part 1 + Part 2 con segmentos subrayados) ---
     await page.locator('label:has(input[name="grammar-d01-gram-p1-q01"][value="C"])').click();
@@ -480,7 +484,7 @@ test.describe("Road to B2 — Verificación E2E Integral en Chromium Real", () =
     await daySwitcher.selectOption("8");
     await expect(page).toHaveURL(/#\/day\/8$/);
     await expect(
-      page.getByRole("heading", { name: /Día 8: Official Midpoint Mock Exam #1/ }),
+      page.getByRole("heading", { name: /Día 8: Primer simulacro completo/ }),
     ).toBeVisible();
 
     await daySwitcher.selectOption("14");
@@ -491,7 +495,7 @@ test.describe("Road to B2 — Verificación E2E Integral en Chromium Real", () =
     await expect(page).toHaveURL(/#\/day\/15$/);
     await expect(
       page.getByRole("heading", {
-        name: /Día 15: Exam-Day Peak Readiness & Anti-Fatigue Protocol/,
+        name: /Día 15: Repaso ligero para el día del examen/,
       }),
     ).toBeVisible();
 
@@ -506,9 +510,7 @@ test.describe("Road to B2 — Verificación E2E Integral en Chromium Real", () =
 
     await signUpFreshTestAccount(page, "Estudiante Escenario 3");
     await page.goto("/#/mocks");
-    await expect(
-      page.getByRole("heading", { name: "Simulacros oficiales de 80 minutos" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Simulacros de 80 minutos" })).toBeVisible();
 
     const midMockCard = page
       .locator("article", { hasText: "Simulacro Intermedio #1 (Día 8)" })
@@ -603,7 +605,7 @@ test.describe("Road to B2 — Verificación E2E Integral en Chromium Real", () =
     await page.getByRole("button", { name: "Finalizar y calificar" }).click();
 
     // Verificar reporte oficial 0.0–6.0 y desbloqueo de auditoría post-examen
-    await expect(page.getByText("Reporte Estimado iTEP Academic-Plus")).toBeVisible();
+    await expect(page.getByText(/Reporte Estimado iTEP/)).toBeVisible();
     await expect(
       page.getByRole("heading", { name: /Puntaje estimado:\s*[3-6]\.\d\s*\/\s*6\.0/ }),
     ).toBeVisible();
@@ -648,17 +650,17 @@ test.describe("Road to B2 — Verificación E2E Integral en Chromium Real", () =
     await page.getByLabel("Estado de dominio del Día 2", { exact: true }).selectOption("in_review");
 
     // Diagnóstico + cápsula dominada
-    await page.getByRole("link", { name: "Cimientos A1–B1" }).click();
+    await page.getByRole("link", { name: "Base A1–B1" }).click();
     await page.locator('label:has(input[name="diag-diag-q01"][value="C"])').click();
     await page.locator('label:has(input[name="diag-diag-q02"][value="A"])').click();
     await page.getByRole("button", { name: /Guardar diagnóstico \(2\/30\)/ }).click();
     await expect(page.getByText(/Puntaje:\s*50%/)).toBeVisible();
 
     await page
-      .getByRole("button", { name: /A1 · Core Clause Order, Be vs\. Have & Present Aspect/ })
+      .getByRole("button", { name: /A1 · Orden de las frases y presente básico/ })
       .first()
       .click();
-    await page.getByRole("button", { name: "Marcar como dominada" }).click();
+    await page.getByRole("button", { name: "Marcar como dominado" }).click();
 
     // Borrador de Writing en Día 1
     await page.goto("/#/day/1");
@@ -683,7 +685,7 @@ test.describe("Road to B2 — Verificación E2E Integral en Chromium Real", () =
     await page.getByRole("button", { name: "Avanzar a Writing" }).click();
     await page.getByRole("button", { name: "Avanzar a Speaking" }).click();
     await page.getByRole("button", { name: "Finalizar y calificar" }).click();
-    await expect(page.getByText("Reporte Estimado iTEP Academic-Plus")).toBeVisible();
+    await expect(page.getByText(/Reporte Estimado iTEP/)).toBeVisible();
 
     // 2. Volver al Dashboard, ejecutar page.reload() y verificar persistencia 100% intacta
     await page.goto("/#/dashboard");
@@ -796,15 +798,15 @@ test.describe("Road to B2 — Verificación E2E Integral en Chromium Real", () =
     test.setTimeout(90_000);
     const guardian = attachStrictBrowserGuardian(page);
 
-    // 1. Navegar desde la Card 4 del Dashboard hacia #/vocabulary
+    // 1. Navegar desde la tarjeta de Vocabulario del Dashboard hacia #/vocabulary
     await signUpFreshTestAccount(page, "Estudiante Escenario 5");
-    await expect(page.getByRole("heading", { name: "Vocabulario · Byme" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Vocabulario" })).toBeVisible();
     await expect(page.getByText("0 / 60", { exact: true })).toBeVisible();
     await expect(page.getByText("60 por repasar", { exact: true })).toBeVisible();
 
     await page.getByRole("link", { name: "Practicar vocabulario" }).click();
     await expect(page).toHaveURL(/#\/vocabulary$/);
-    await expect(page.getByRole("heading", { name: "Vocabulario Inteligente" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Vocabulario" })).toBeVisible();
 
     // 2. Verificar pista neural .mp3 de vocabulario y reproducción repetible ilimitada (sin candado 1/1)
     const vocabMp3Res = await page.request.get("/audio/vocab-d01-corroborate.mp3");
@@ -962,7 +964,7 @@ test.describe("Road to B2 — Verificación E2E Integral en Chromium Real", () =
     await expect(dayVocabTab).toContainText("1/5");
 
     await dayVocabTab.click();
-    await expect(page.getByRole("heading", { name: "Vocabulario clave del Día 1" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Vocabulario del Día 1" })).toBeVisible();
     await page.getByRole("button", { name: "Ver lista (5)" }).click();
     await expect(page.getByRole("heading", { name: "corroborate" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "epistemological" })).toBeVisible();
@@ -987,7 +989,7 @@ test.describe("Road to B2 — Verificación E2E Integral en Chromium Real", () =
     await page.goto("/#/");
     await expect(
       page.getByRole("heading", {
-        name: /Pasa de B1 a B2 en el examen iTEP Academic-Plus/i,
+        name: /Pasa de B1 a B2 en el examen iTEP en 15 días/i,
       }),
     ).toBeVisible();
 
@@ -1013,13 +1015,13 @@ test.describe("Road to B2 — Verificación E2E Integral en Chromium Real", () =
     await page.locator("#signup-name").fill("Ana Sofía Morales");
     await page.locator("#signup-email").fill(userAEmail);
     await page.locator("#signup-password").fill(userAPassword);
-    await page.locator('label:has(input[name="targetScore"][value="4.2"])').click();
-    await page.getByRole("button", { name: "Crear cuenta y comenzar Bootcamp" }).click();
+    await page.getByLabel("Puntaje meta").selectOption("4.2");
+    await page.getByRole("button", { name: "Crear cuenta y empezar" }).click();
 
     await expect(page.getByRole("heading", { name: /Hola,\s*Ana Sofía Morales/ })).toBeVisible({
       timeout: 20_000,
     });
-    await expect(page.getByText(/Meta 4\.2 \/ 6\.0/)).toBeVisible();
+    await expect(page.locator("#main-content").getByText(/4\.2 \/ 6\.0/)).toBeVisible();
 
     // 3. Modificar progreso, perfil personal y guardar Gemini API Key cifrada con AES-GCM v2 (600k + AAD)
     await page.getByLabel("Estado de dominio del Día 1", { exact: true }).selectOption("mastered");
@@ -1071,7 +1073,7 @@ test.describe("Road to B2 — Verificación E2E Integral en Chromium Real", () =
     await page.getByRole("button", { name: "Cerrar sesión" }).click();
     await expect(
       page.getByRole("heading", {
-        name: /Pasa de B1 a B2 en el examen iTEP Academic-Plus/i,
+        name: /Pasa de B1 a B2 en el examen iTEP en 15 días/i,
       }),
     ).toBeVisible();
 
@@ -1084,7 +1086,7 @@ test.describe("Road to B2 — Verificación E2E Integral en Chromium Real", () =
     await page.locator("#signup-name").fill("Carlos Méndez");
     await page.locator("#signup-email").fill(userBEmail);
     await page.locator("#signup-password").fill("CarlosKey!2026");
-    await page.getByRole("button", { name: "Crear cuenta y comenzar Bootcamp" }).click();
+    await page.getByRole("button", { name: "Crear cuenta y empezar" }).click();
 
     await expect(page.getByRole("heading", { name: /Hola,\s*Carlos Méndez/ })).toBeVisible({
       timeout: 20_000,
@@ -1168,7 +1170,7 @@ test.describe("Road to B2 — Verificación E2E Integral en Chromium Real", () =
     await page.locator("#signup-name").fill("Laura Seguridad");
     await page.locator("#signup-email").fill("laura.confirm@roadtob2.test");
     await page.locator("#signup-password").fill("LauraSecure!2026");
-    await page.getByRole("button", { name: "Crear cuenta y comenzar Bootcamp" }).click();
+    await page.getByRole("button", { name: "Crear cuenta y empezar" }).click();
 
     await expect(
       page.getByText(/Revisa tu correo electrónico y abre el enlace de verificación/),

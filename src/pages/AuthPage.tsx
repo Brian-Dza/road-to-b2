@@ -2,13 +2,10 @@ import {
   AlertTriangle,
   ArrowLeft,
   BookOpenCheck,
-  CheckCircle2,
   Eye,
   EyeOff,
-  Lock,
   LogIn,
   MailCheck,
-  ShieldCheck,
   UserPlus,
 } from "lucide-react";
 import { type FormEvent, useId, useRef, useState } from "react";
@@ -31,7 +28,7 @@ const STARTING_CEFR_OPTIONS: readonly {
 }[] = [
   { value: "A2", label: "A2 · Pre-intermedio" },
   { value: "B1", label: "B1 · Intermedio" },
-  { value: "B2", label: "B2 · Consolidación" },
+  { value: "B2", label: "B2 · Avanzado" },
 ];
 
 const TARGET_SCORE_OPTIONS: readonly {
@@ -39,8 +36,8 @@ const TARGET_SCORE_OPTIONS: readonly {
   readonly label: string;
 }[] = [
   { value: 3.5, label: "3.5 · Meta B2" },
-  { value: 3.8, label: "3.8 · B2 Seguro" },
-  { value: 4.2, label: "4.2 · B2 Alto" },
+  { value: 3.8, label: "3.8 · B2 seguro" },
+  { value: 4.2, label: "4.2 · B2 alto" },
 ];
 
 function validateEmailFormat(value: string): string | null {
@@ -60,6 +57,8 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
   const headingId = useId();
   const passwordHintId = useId();
   const toggleWarningId = useId();
+  const cefrSelectId = useId();
+  const targetSelectId = useId();
   const errorBannerRef = useRef<HTMLDivElement | null>(null);
   const signInEmailRef = useRef<HTMLInputElement | null>(null);
   const signInPasswordRef = useRef<HTMLInputElement | null>(null);
@@ -67,7 +66,6 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
   const signUpEmailRef = useRef<HTMLInputElement | null>(null);
   const signUpPasswordRef = useRef<HTMLInputElement | null>(null);
 
-  // Sign-in state
   const [signInEmail, setSignInEmail] = useState<string>("");
   const [signInPassword, setSignInPassword] = useState<string>("");
   const [showSignInPassword, setShowSignInPassword] = useState<boolean>(false);
@@ -76,7 +74,6 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
     readonly password?: string;
   }>({});
 
-  // Sign-up state
   const [signUpName, setSignUpName] = useState<string>("");
   const [signUpEmail, setSignUpEmail] = useState<string>("");
   const [signUpPassword, setSignUpPassword] = useState<string>("");
@@ -126,7 +123,7 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
     }
 
     if (TURNSTILE_SITE_KEY && !captchaToken) {
-      setFormError("Completa la verificación de seguridad antes de iniciar sesión.");
+      setFormError("Completa la verificación antes de iniciar sesión.");
       errorBannerRef.current?.focus();
       return;
     }
@@ -157,7 +154,7 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
     const trimmedName = signUpName.trim();
     const nameErr =
       trimmedName.length === 0
-        ? "Ingresa tu nombre o cómo prefieres que te llamemos."
+        ? "Ingresa tu nombre."
         : trimmedName.length > 80
           ? "El nombre no debe exceder 80 caracteres."
           : undefined;
@@ -186,7 +183,7 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
     }
 
     if (TURNSTILE_SITE_KEY && !captchaToken) {
-      setFormError("Completa la verificación de seguridad antes de crear tu cuenta.");
+      setFormError("Completa la verificación antes de crear tu cuenta.");
       errorBannerRef.current?.focus();
       return;
     }
@@ -227,16 +224,19 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
     }
   };
 
+  const inputClass =
+    "min-h-11 w-full rounded-xl border border-line bg-canvas/60 px-3.5 py-2.5 text-sm text-ink transition-colors hover:border-line-strong focus:border-brand focus:bg-card";
+
   return (
-    <div className="ocean-hero-backdrop min-h-dvh bg-canvas text-ink">
-      <header className="ocean-header-glass border-b border-line/80">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+    <div className="ocean-hero-backdrop flex min-h-dvh flex-col bg-canvas text-ink">
+      <header className="ocean-header-glass border-b border-line/60">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <a
             href="#/"
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:bg-muted/70 hover:text-ink"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full px-2.5 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:bg-muted/70 hover:text-ink"
           >
             <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Volver al inicio</span>
+            <span>Volver</span>
           </a>
 
           <div className="inline-flex items-center gap-2.5 text-ink">
@@ -251,15 +251,13 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto grid max-w-5xl items-start gap-8 px-4 py-10 focus:outline-none sm:px-6 lg:grid-cols-12 lg:py-14"
+        className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-12 focus:outline-none sm:px-6"
       >
-        {/* Primary Form Card First in DOM & Upper Viewport for Mobile Keyboard Ergonomics */}
-        <section className="ocean-card rounded-3xl p-6 sm:p-8 lg:col-span-7">
-          {/* Mode Switcher */}
+        <section className="ocean-card rounded-3xl p-6 sm:p-8">
           <div
             role="tablist"
             aria-label="Modo de acceso a tu cuenta"
-            className="ocean-pill-tabs grid grid-cols-2 gap-1 rounded-xl border border-line/80 bg-muted/70 p-1"
+            className="ocean-pill-tabs grid grid-cols-2 gap-1 rounded-xl bg-muted/75 p-1"
           >
             <button
               type="button"
@@ -267,13 +265,13 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
               aria-selected={mode === "signin"}
               onClick={() => switchModeCleanly("signin")}
               className={cn(
-                "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all",
+                "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all",
                 mode === "signin"
                   ? "bg-card text-brand shadow-xs"
                   : "text-ink-muted hover:text-ink",
               )}
             >
-              <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <LogIn className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Iniciar sesión</span>
             </button>
 
@@ -283,32 +281,32 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
               aria-selected={mode === "signup"}
               onClick={() => switchModeCleanly("signup")}
               className={cn(
-                "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all",
+                "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all",
                 mode === "signup"
                   ? "bg-card text-brand shadow-xs"
                   : "text-ink-muted hover:text-ink",
               )}
             >
-              <UserPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <UserPlus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Crear cuenta</span>
             </button>
           </div>
 
           <div className="mt-6">
-            <h1 id={headingId} className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
-              {mode === "signin" ? "Bienvenido de vuelta" : "Crea tu cuenta personal"}
+            <h1 id={headingId} className="text-xl font-bold tracking-tight text-ink">
+              {mode === "signin" ? "Bienvenido de vuelta" : "Crea tu cuenta"}
             </h1>
-            <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
+            <p className="mt-1 text-xs leading-relaxed text-ink-muted">
               {mode === "signin"
-                ? "Retoma tu plan de 15 días, tu vocabulario y tus simulacros justo donde los dejaste."
-                : "Configura tu meta y guarda todo tu progreso en un solo lugar."}
+                ? "Retoma tu plan justo donde lo dejaste."
+                : "Guarda tu avance y estudia a tu ritmo desde cualquier equipo."}
             </p>
           </div>
 
           {confirmationNoticeEs ? (
             <div
               role="status"
-              className="mt-5 space-y-2.5 rounded-2xl border border-ok-border/45 bg-ok-bg px-4 py-3.5 text-xs text-ok-fg"
+              className="mt-5 space-y-2.5 rounded-2xl bg-ok-bg px-4 py-3.5 text-xs text-ok-fg"
             >
               <div className="flex items-start gap-2.5 font-medium">
                 <MailCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -317,7 +315,7 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
               <button
                 type="button"
                 onClick={() => switchModeCleanly("signin")}
-                className="inline-flex min-h-9 items-center rounded-lg border border-ok-border/40 bg-card px-3 py-1.5 text-xs font-semibold text-ink hover:bg-muted/60"
+                className="inline-flex min-h-9 items-center rounded-lg bg-card px-3 py-1.5 text-xs font-semibold text-ink shadow-xs hover:bg-muted/60"
               >
                 Ir a Iniciar sesión
               </button>
@@ -329,7 +327,7 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
               ref={errorBannerRef}
               role="alert"
               tabIndex={-1}
-              className="mt-5 flex items-start gap-2.5 rounded-2xl border border-err-border/45 bg-err-bg px-4 py-3 text-xs font-medium text-err-fg"
+              className="mt-5 flex items-start gap-2.5 rounded-2xl bg-err-bg px-4 py-3 text-xs font-medium text-err-fg"
             >
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{formError}</span>
@@ -351,7 +349,7 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
             >
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="signin-email" className="text-xs font-semibold text-ink">
-                  Correo electrónico <span aria-hidden="true">*</span>
+                  Correo electrónico
                 </label>
                 <input
                   ref={signInEmailRef}
@@ -378,7 +376,7 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
                     }
                   }}
                   placeholder="tu.correo@ejemplo.com"
-                  className="min-h-12 w-full rounded-xl border border-line bg-canvas/55 px-3.5 py-2.5 text-sm text-ink transition-colors hover:border-line-strong focus:border-brand focus:bg-card"
+                  className={inputClass}
                 />
                 {signInFieldErrors.email ? (
                   <p id="signin-email-error" className="text-xs font-medium text-err-fg">
@@ -389,7 +387,7 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="signin-password" className="text-xs font-semibold text-ink">
-                  Contraseña <span aria-hidden="true">*</span>
+                  Contraseña
                 </label>
                 <div className="relative">
                   <input
@@ -412,7 +410,7 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
                         setSignInFieldErrors((prev) => ({ ...prev, password: undefined }));
                       }
                     }}
-                    className="min-h-12 w-full rounded-xl border border-line bg-canvas/55 px-3.5 py-2.5 pr-12 text-sm text-ink transition-colors hover:border-line-strong focus:border-brand focus:bg-card"
+                    className={cn(inputClass, "pr-11")}
                   />
                   <button
                     type="button"
@@ -420,7 +418,7 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
                     aria-label={showSignInPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
                     aria-describedby={toggleWarningId}
                     onClick={() => setShowSignInPassword((prev) => !prev)}
-                    className="absolute inset-y-1 right-1 inline-flex w-10 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-muted hover:text-ink"
+                    className="absolute inset-y-1 right-1 inline-flex w-9 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-muted hover:text-ink"
                   >
                     {showSignInPassword ? (
                       <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -442,9 +440,7 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
                   resetSignal={captchaResetSignal}
                   onTokenChange={setCaptchaToken}
                   onLoadError={() =>
-                    setFormError(
-                      "No se pudo cargar la verificación de seguridad. Recarga la página e inténtalo de nuevo.",
-                    )
+                    setFormError("No se pudo cargar la verificación. Recarga la página.")
                   }
                 />
               ) : null}
@@ -452,22 +448,10 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="ocean-primary-btn inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold disabled:opacity-60"
+                className="ocean-primary-btn inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold disabled:opacity-60"
               >
-                <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{isSubmitting ? "Entrando..." : "Iniciar sesión"}</span>
               </button>
-
-              <p className="pt-1 text-center text-xs text-ink-muted">
-                ¿Aún no tienes cuenta?{" "}
-                <button
-                  type="button"
-                  onClick={() => switchModeCleanly("signup")}
-                  className="font-semibold text-brand underline underline-offset-2 hover:text-brand-hover"
-                >
-                  Crear una cuenta nueva
-                </button>
-              </p>
             </form>
           ) : (
             <form
@@ -480,7 +464,7 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
             >
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="signup-name" className="text-xs font-semibold text-ink">
-                  Tu nombre <span aria-hidden="true">*</span>
+                  Tu nombre
                 </label>
                 <input
                   ref={signUpNameRef}
@@ -500,16 +484,8 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
                       setSignUpFieldErrors((prev) => ({ ...prev, name: undefined }));
                     }
                   }}
-                  onBlur={() => {
-                    if (signUpName.length > 0 && signUpName.trim().length === 0) {
-                      setSignUpFieldErrors((prev) => ({
-                        ...prev,
-                        name: "Ingresa tu nombre.",
-                      }));
-                    }
-                  }}
-                  placeholder="Ej. Ana Sofía Morales"
-                  className="min-h-12 w-full rounded-xl border border-line bg-canvas/55 px-3.5 py-2.5 text-sm text-ink transition-colors hover:border-line-strong focus:border-brand focus:bg-card"
+                  placeholder="Ej. Ana Sofía"
+                  className={inputClass}
                 />
                 {signUpFieldErrors.name ? (
                   <p id="signup-name-error" className="text-xs font-medium text-err-fg">
@@ -520,7 +496,7 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="signup-email" className="text-xs font-semibold text-ink">
-                  Correo electrónico <span aria-hidden="true">*</span>
+                  Correo electrónico
                 </label>
                 <input
                   ref={signUpEmailRef}
@@ -540,14 +516,8 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
                       setSignUpFieldErrors((prev) => ({ ...prev, email: undefined }));
                     }
                   }}
-                  onBlur={() => {
-                    if (signUpEmail.length > 0) {
-                      const err = validateEmailFormat(signUpEmail);
-                      setSignUpFieldErrors((prev) => ({ ...prev, email: err ?? undefined }));
-                    }
-                  }}
                   placeholder="tu.correo@ejemplo.com"
-                  className="min-h-12 w-full rounded-xl border border-line bg-canvas/55 px-3.5 py-2.5 text-sm text-ink transition-colors hover:border-line-strong focus:border-brand focus:bg-card"
+                  className={inputClass}
                 />
                 {signUpFieldErrors.email ? (
                   <p id="signup-email-error" className="text-xs font-medium text-err-fg">
@@ -558,7 +528,7 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="signup-password" className="text-xs font-semibold text-ink">
-                  Contraseña <span aria-hidden="true">*</span>
+                  Contraseña
                 </label>
                 <div className="relative">
                   <input
@@ -584,15 +554,7 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
                         setSignUpFieldErrors((prev) => ({ ...prev, password: undefined }));
                       }
                     }}
-                    onBlur={() => {
-                      if (signUpPassword.length > 0 && signUpPassword.length < 8) {
-                        setSignUpFieldErrors((prev) => ({
-                          ...prev,
-                          password: "Usa al menos 8 caracteres.",
-                        }));
-                      }
-                    }}
-                    className="min-h-12 w-full rounded-xl border border-line bg-canvas/55 px-3.5 py-2.5 pr-12 text-sm text-ink transition-colors hover:border-line-strong focus:border-brand focus:bg-card"
+                    className={cn(inputClass, "pr-11")}
                   />
                   <button
                     type="button"
@@ -600,7 +562,7 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
                     aria-label={showSignUpPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
                     aria-describedby={toggleWarningId}
                     onClick={() => setShowSignUpPassword((prev) => !prev)}
-                    className="absolute inset-y-1 right-1 inline-flex w-10 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-muted hover:text-ink"
+                    className="absolute inset-y-1 right-1 inline-flex w-9 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-muted hover:text-ink"
                   >
                     {showSignUpPassword ? (
                       <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -609,8 +571,8 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
                     )}
                   </button>
                 </div>
-                <p id={passwordHintId} className="text-xs text-ink-muted">
-                  Mínimo 8 caracteres. Combina letras y números para mayor seguridad.
+                <p id={passwordHintId} className="text-[11px] text-ink-muted">
+                  Mínimo 8 caracteres.
                 </p>
                 {signUpFieldErrors.password ? (
                   <p id="signup-password-error" className="text-xs font-medium text-err-fg">
@@ -619,63 +581,45 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
                 ) : null}
               </div>
 
-              <fieldset className="rounded-2xl border border-line/80 bg-muted/35 p-3.5">
-                <legend className="px-1 text-xs font-semibold text-ink">
-                  Tu nivel actual estimado
-                </legend>
-                <div className="mt-2 grid gap-2 sm:grid-cols-3">
-                  {STARTING_CEFR_OPTIONS.map((opt) => (
-                    <label
-                      key={opt.value}
-                      className={cn(
-                        "flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition-colors",
-                        currentCefr === opt.value
-                          ? "border-brand bg-brand-soft/75 font-semibold text-info-fg"
-                          : "border-line bg-card text-ink hover:border-line-strong",
-                      )}
-                    >
-                      <input
-                        type="radio"
-                        name="currentCefr"
-                        value={opt.value}
-                        checked={currentCefr === opt.value}
-                        onChange={() => setCurrentCefr(opt.value)}
-                        className="h-4 w-4 shrink-0"
-                      />
-                      <span>{opt.label}</span>
-                    </label>
-                  ))}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor={cefrSelectId} className="text-xs font-semibold text-ink">
+                    Nivel actual
+                  </label>
+                  <select
+                    id={cefrSelectId}
+                    name="currentCefr"
+                    value={currentCefr}
+                    onChange={(e) => setCurrentCefr(e.target.value as CefrLevel)}
+                    className={cn(inputClass, "text-xs")}
+                  >
+                    {STARTING_CEFR_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              </fieldset>
 
-              <fieldset className="rounded-2xl border border-line/80 bg-muted/35 p-3.5">
-                <legend className="px-1 text-xs font-semibold text-ink">
-                  Puntaje meta en iTEP
-                </legend>
-                <div className="mt-2 grid gap-2 sm:grid-cols-3">
-                  {TARGET_SCORE_OPTIONS.map((opt) => (
-                    <label
-                      key={opt.value}
-                      className={cn(
-                        "flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium tabular-nums transition-colors",
-                        targetScore === opt.value
-                          ? "border-brand bg-brand-soft/75 font-semibold text-info-fg"
-                          : "border-line bg-card text-ink hover:border-line-strong",
-                      )}
-                    >
-                      <input
-                        type="radio"
-                        name="targetScore"
-                        value={String(opt.value)}
-                        checked={targetScore === opt.value}
-                        onChange={() => setTargetScore(opt.value)}
-                        className="h-4 w-4 shrink-0"
-                      />
-                      <span>{opt.label}</span>
-                    </label>
-                  ))}
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor={targetSelectId} className="text-xs font-semibold text-ink">
+                    Puntaje meta
+                  </label>
+                  <select
+                    id={targetSelectId}
+                    name="targetScore"
+                    value={String(targetScore)}
+                    onChange={(e) => setTargetScore(Number.parseFloat(e.target.value))}
+                    className={cn(inputClass, "text-xs tabular-nums")}
+                  >
+                    {TARGET_SCORE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={String(opt.value)}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              </fieldset>
+              </div>
 
               {TURNSTILE_SITE_KEY ? (
                 <TurnstileWidget
@@ -683,9 +627,7 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
                   resetSignal={captchaResetSignal}
                   onTokenChange={setCaptchaToken}
                   onLoadError={() =>
-                    setFormError(
-                      "No se pudo cargar la verificación de seguridad. Recarga la página e inténtalo de nuevo.",
-                    )
+                    setFormError("No se pudo cargar la verificación. Recarga la página.")
                   }
                 />
               ) : null}
@@ -693,62 +635,17 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="ocean-primary-btn inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold disabled:opacity-60"
+                className="ocean-primary-btn inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold disabled:opacity-60"
               >
-                <UserPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>
-                  {isSubmitting ? "Creando tu cuenta..." : "Crear cuenta y comenzar Bootcamp"}
-                </span>
+                <span>{isSubmitting ? "Creando cuenta..." : "Crear cuenta y empezar"}</span>
               </button>
-
-              <p className="pt-1 text-center text-xs text-ink-muted">
-                ¿Ya tienes cuenta?{" "}
-                <button
-                  type="button"
-                  onClick={() => switchModeCleanly("signin")}
-                  className="font-semibold text-brand underline underline-offset-2 hover:text-brand-hover"
-                >
-                  Inicia sesión aquí
-                </button>
-              </p>
             </form>
           )}
         </section>
 
-        {/* Side Benefits Panel */}
-        <aside className="space-y-4 lg:col-span-5">
-          <div className="ocean-feature-band rounded-3xl p-6">
-            <div className="flex items-center gap-2.5 text-sm font-bold text-ink">
-              <ShieldCheck className="h-5 w-5 text-ok-fg" aria-hidden="true" />
-              <span>Tu espacio personal de estudio</span>
-            </div>
-            <ul className="mt-4 space-y-3.5 text-xs leading-relaxed text-ink-muted">
-              <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-ok-fg" aria-hidden="true" />
-                <span>
-                  <strong className="text-ink">Progreso en cualquier dispositivo:</strong> tus 15
-                  días, repasos de base, escritos y tarjetas de vocabulario se guardan
-                  automáticamente en tu cuenta.
-                </span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Lock className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
-                <span>
-                  <strong className="text-ink">Privacidad protegida:</strong> solo tú tienes acceso
-                  a tu historial. Si añades una clave de Gemini en Ajustes, se protege con tu propia
-                  contraseña.
-                </span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-ok-fg" aria-hidden="true" />
-                <span>
-                  <strong className="text-ink">A tu ritmo y preferencia:</strong> ajusta tu puntaje
-                  objetivo, la fecha de tu examen y el modo claro u oscuro en cualquier momento.
-                </span>
-              </li>
-            </ul>
-          </div>
-        </aside>
+        <p className="mt-5 text-center text-xs text-ink-muted">
+          Tu avance se guarda de forma privada en tu cuenta.
+        </p>
       </main>
     </div>
   );

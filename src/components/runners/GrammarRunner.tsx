@@ -78,20 +78,13 @@ export function GrammarRunner({
 
     return (
       <article key={question.id} className="ocean-card rounded-2xl p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg bg-brand-soft px-2 text-xs font-bold tabular-nums text-brand">
-              #{globalIndex + 1}
-            </span>
-            <Badge variant="default">{question.cefrLevel}</Badge>
-            <Badge variant="neutral">
-              {question.part === "part1_fill_blank"
-                ? "Part 1 · Completar oración"
-                : "Part 2 · Identificar error"}
-            </Badge>
-          </div>
-          <span lang="en" className="text-xs font-medium text-ink-muted">
-            {question.grammarTopic}
+        <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+          <span className="font-bold tabular-nums text-brand">#{globalIndex + 1}</span>
+          <span>·</span>
+          <span>Nivel {question.cefrLevel}</span>
+          <span>·</span>
+          <span>
+            {question.part === "part1_fill_blank" ? "Completar oración" : "Identificar error"}
           </span>
         </div>
 
@@ -218,20 +211,20 @@ export function GrammarRunner({
 
         {/* Retroalimentación diagnóstica en español */}
         {isRevealed ? (
-          <div className="mt-4 space-y-3 rounded-2xl border border-line/80 bg-muted/40 p-4">
+          <div className="mt-4 space-y-3 rounded-2xl bg-muted/45 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               {selectedChoice === undefined ? (
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-warn-fg">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-warn-fg">
                   <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Sin responder · Correcta: {question.correctOptionId}</span>
                 </span>
               ) : isCorrect ? (
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-ok-fg">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ok-fg">
                   <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Respuesta correcta ({question.correctOptionId})</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-err-fg">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-err-fg">
                   <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>
                     Elegiste {selectedChoice} · Correcta: {question.correctOptionId}
@@ -240,7 +233,7 @@ export function GrammarRunner({
               )}
 
               {question.part === "part2_error_identification" ? (
-                <div className="rounded-lg border border-ok-border/40 bg-ok-bg px-2.5 py-1 text-xs text-ok-fg">
+                <div className="rounded-full bg-ok-bg px-3 py-1 text-xs text-ok-fg">
                   <span className="font-semibold">Corrección: </span>
                   <span lang="en" className="font-mono font-bold">
                     {question.correctedSegment}
@@ -249,7 +242,7 @@ export function GrammarRunner({
               ) : null}
             </div>
 
-            <div className="flex items-start gap-2 rounded-xl border border-brand/20 bg-brand-soft/45 p-3 text-xs leading-relaxed text-ink">
+            <div className="flex items-start gap-2 rounded-xl bg-brand-soft/50 p-3 text-xs leading-relaxed text-ink">
               <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
               <p>
                 <strong className="font-semibold text-brand">Clave iTEP: </strong>
@@ -258,7 +251,6 @@ export function GrammarRunner({
             </div>
 
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold text-ink">Explicación de cada opción:</p>
               {question.options.map((opt) => {
                 const isRight = opt.id === question.correctOptionId;
                 const isUser = opt.id === selectedChoice;
@@ -266,12 +258,12 @@ export function GrammarRunner({
                   <div
                     key={opt.id}
                     className={cn(
-                      "rounded-xl border px-3 py-2 text-xs leading-relaxed",
+                      "rounded-xl px-3 py-2 text-xs leading-relaxed",
                       isRight
-                        ? "border-ok-border/40 bg-ok-bg text-ok-fg"
+                        ? "bg-ok-bg text-ok-fg"
                         : isUser
-                          ? "border-err-border/40 bg-err-bg text-err-fg"
-                          : "border-line/70 bg-card text-ink-muted",
+                          ? "bg-err-bg text-err-fg"
+                          : "bg-card/80 text-ink-muted",
                     )}
                   >
                     <div className="flex flex-wrap items-center gap-1.5 font-semibold text-ink">
@@ -301,7 +293,7 @@ export function GrammarRunner({
             mode="study"
             className="flex-1"
           />
-          <div className="ocean-card flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold tabular-nums">
+          <div className="flex items-center gap-2 rounded-2xl bg-muted/60 px-4 py-2.5 text-xs font-semibold tabular-nums text-ink">
             <span>
               Respondidas: {answeredCount} / {section.questions.length}
             </span>

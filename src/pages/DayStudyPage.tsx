@@ -1,12 +1,4 @@
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookMarked,
-  CheckCircle2,
-  ClipboardList,
-  Clock,
-  Timer,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, BookMarked, CheckCircle2, ChevronRight, Timer } from "lucide-react";
 import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { GrammarRunner } from "@/components/runners/GrammarRunner.tsx";
 import { ListeningRunner } from "@/components/runners/ListeningRunner.tsx";
@@ -22,6 +14,7 @@ import {
 import { DayVocabularyPanel } from "@/components/vocabulary/DayVocabularyPanel.tsx";
 import { useProgress } from "@/context/progress-context.tsx";
 import { curriculumRegistry } from "@/data/curriculum-registry.ts";
+import { getFriendlyDayMeta } from "@/lib/friendly-labels.ts";
 import { getVocabularyItemStatus } from "@/lib/srs.ts";
 import { cn } from "@/lib/utils.ts";
 import type { ItepSkill } from "@/schemas/curriculum.schema.ts";
@@ -100,6 +93,7 @@ export function DayStudyPage({ dayNumber, onOpenSettings }: DayStudyPageProps) {
   }
 
   const dayStatus = getDayStatus(day.dayNumber);
+  const friendlyDay = getFriendlyDayMeta(day.dayNumber, day.title, day.subtitleEs);
 
   const handleTabKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const currentIndex = DAY_TAB_ORDER.indexOf(activeTab);
@@ -129,14 +123,14 @@ export function DayStudyPage({ dayNumber, onOpenSettings }: DayStudyPageProps) {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Barra superior de navegación rápida entre los 15 días */}
-      <div className="ocean-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-2.5">
+    <div className="space-y-8">
+      {/* Navegación ligera superior (sin caja pesada) */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <a
           href="#/dashboard"
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-muted/50 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted"
+          className="inline-flex min-h-10 items-center gap-1.5 text-xs font-medium text-ink-muted transition-colors hover:text-brand"
         >
-          <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>Volver al plan</span>
         </a>
 
@@ -144,7 +138,8 @@ export function DayStudyPage({ dayNumber, onOpenSettings }: DayStudyPageProps) {
           {day.dayNumber > 1 ? (
             <a
               href={`#/day/${day.dayNumber - 1}`}
-              className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-line bg-card px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
+              aria-label={`Ir al Día ${day.dayNumber - 1}`}
+              className="inline-flex min-h-9 items-center gap-1 rounded-full bg-muted/75 px-3 py-1 text-xs font-medium text-ink transition-colors hover:bg-brand-soft hover:text-brand"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Día {day.dayNumber - 1}</span>
@@ -164,20 +159,24 @@ export function DayStudyPage({ dayNumber, onOpenSettings }: DayStudyPageProps) {
                   window.location.hash = `#/day/${nextDay}`;
                 }
               }}
-              className="min-h-10 cursor-pointer rounded-xl border border-line bg-canvas/55 px-3 py-1.5 text-xs font-semibold tabular-nums text-ink transition-colors hover:border-line-strong focus:border-brand focus:bg-card"
+              className="min-h-9 max-w-64 cursor-pointer rounded-full border border-line bg-card px-3.5 py-1 text-xs font-medium tabular-nums text-ink transition-colors hover:border-line-strong focus:border-brand"
             >
-              {days.map((d) => (
-                <option key={d.dayNumber} value={d.dayNumber}>
-                  Día {d.dayNumber} — {d.title}
-                </option>
-              ))}
+              {days.map((d) => {
+                const f = getFriendlyDayMeta(d.dayNumber, d.title, d.subtitleEs);
+                return (
+                  <option key={d.dayNumber} value={d.dayNumber}>
+                    Día {d.dayNumber} · {f.titleEs}
+                  </option>
+                );
+              })}
             </select>
           </div>
 
           {day.dayNumber < 15 ? (
             <a
               href={`#/day/${day.dayNumber + 1}`}
-              className="inline-flex min-h-10 items-center gap-1 rounded-xl border border-line bg-card px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
+              aria-label={`Ir al Día ${day.dayNumber + 1}`}
+              className="inline-flex min-h-9 items-center gap-1 rounded-full bg-muted/75 px-3 py-1 text-xs font-medium text-ink transition-colors hover:bg-brand-soft hover:text-brand"
             >
               <span>Día {day.dayNumber + 1}</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -186,74 +185,75 @@ export function DayStudyPage({ dayNumber, onOpenSettings }: DayStudyPageProps) {
         </div>
       </div>
 
-      {/* Encabezado Principal del Día */}
-      <section className="ocean-card rounded-3xl p-6">
+      {/* Cabecera abierta y serena del día */}
+      <header className="space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="max-w-[70ch]">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="default">Etapa {day.sprintNumber}</Badge>
-              <span className="inline-flex items-center gap-1 text-xs font-medium tabular-nums text-ink-muted">
-                <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{day.estimatedMinutes} min estimados</span>
+          <div className="max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+              <span className="font-semibold text-brand">
+                Día {day.dayNumber} de 15 · Etapa {day.sprintNumber}
               </span>
+              <span className="tabular-nums">· {day.estimatedMinutes} min</span>
               {day.isMockExamDay ? <Badge variant="warning">Simulacro 80 min</Badge> : null}
             </div>
 
-            <h1 className="mt-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-              Día {day.dayNumber}: <span lang="en">{day.title}</span>
+            <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+              Día {day.dayNumber}: {friendlyDay.titleEs}
             </h1>
-            <p className="mt-1.5 text-sm text-ink-muted">{day.subtitleEs}</p>
+            <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{friendlyDay.summaryEs}</p>
+
+            <details className="group mt-3">
+              <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-xs font-medium text-brand hover:text-brand-hover">
+                <ChevronRight
+                  className="h-3.5 w-3.5 transition-transform group-open:rotate-90"
+                  aria-hidden="true"
+                />
+                <span>Ver detalle de lo que practicarás hoy</span>
+              </summary>
+              <p className="mt-2 max-w-[65ch] rounded-2xl bg-muted/55 p-4 text-xs leading-relaxed text-ink-muted">
+                {day.b2FocusSummaryEs}
+              </p>
+            </details>
           </div>
 
-          <div className="space-y-1.5">
-            <span className="block text-xs font-semibold text-ink-muted">
-              Avance del Día {day.dayNumber}
-            </span>
-            <StatusSegmentedControl
-              value={dayStatus}
-              onChange={(next) => setDayStatus(day.dayNumber, next)}
-              groupLabel={`Estado de dominio del Día ${day.dayNumber}`}
-            />
-          </div>
-        </div>
-
-        <div className="mt-5 rounded-2xl border border-brand/20 bg-brand-soft/45 p-4 text-xs sm:text-sm leading-relaxed text-ink">
-          <strong className="font-semibold text-brand">Enfoque de hoy: </strong>
-          {day.b2FocusSummaryEs}
+          <StatusSegmentedControl
+            value={dayStatus}
+            onChange={(next) => setDayStatus(day.dayNumber, next)}
+            groupLabel={`Estado de dominio del Día ${day.dayNumber}`}
+          />
         </div>
 
         {day.isMockExamDay && day.mockExamId ? (
-          <div className="ocean-feature-band mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
-            <div className="space-y-0.5">
+          <div className="ocean-feature-band flex flex-wrap items-center justify-between gap-4 rounded-2xl px-5 py-4">
+            <div>
               <p className="text-sm font-bold text-ink">
-                ¿Listo para presentar el Simulacro de 80 minutos?
+                Simulacro completo disponible (80 minutos)
               </p>
-              <p className="text-xs text-ink-muted">
-                Completa las 5 secciones de corrido para obtener tu puntaje estimado sobre 6.0.
+              <p className="mt-0.5 text-xs text-ink-muted">
+                Realiza las 5 partes de corrido para conocer tu puntaje estimado sobre 6.0.
               </p>
             </div>
             <a
               href={`#/mock/${day.mockExamId}`}
-              className="ocean-primary-btn inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
+              className="ocean-primary-btn inline-flex min-h-10 items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold"
             >
               <Timer className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Abrir Simulacro 80 min</span>
+              <span>Abrir simulacro</span>
             </a>
           </div>
         ) : null}
 
-        {/* Pestañas de las 5 secciones oficiales iTEP + pestaña opcional de Vocabulario */}
+        {/* Pestañas limpias de las 5 áreas + Vocabulario */}
         <div
           role="tablist"
           aria-label="Secciones de práctica del día"
           onKeyDown={handleTabKeyDown}
-          className="mt-6 flex snap-x snap-proximity overflow-x-auto border-b border-line/80"
+          className="flex snap-x snap-proximity overflow-x-auto border-b border-line/70"
         >
           {ITEP_SKILLS_META.map((meta) => {
             const isSelected = activeTab === meta.skill;
             const secStatus = getSectionStatus(day.dayNumber, meta.skill);
             const secStatusMeta = STUDY_STATUS_META[secStatus];
-            const SkillIcon = meta.Icon;
             const StatusIcon = secStatusMeta.Icon;
             const tabId = `${baseTabId}-tab-${meta.skill}`;
 
@@ -269,24 +269,28 @@ export function DayStudyPage({ dayNumber, onOpenSettings }: DayStudyPageProps) {
                 aria-selected={isSelected}
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => setActiveTab(meta.skill)}
-                className="inline-flex min-h-12 shrink-0 snap-start items-center gap-2 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-muted/55"
+                className={cn(
+                  "inline-flex min-h-12 shrink-0 snap-start items-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors",
+                  isSelected ? "font-semibold text-brand" : "text-ink-muted hover:text-ink",
+                )}
               >
-                <SkillIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{meta.label}</span>
-                <span
+                <StatusIcon
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium",
-                    secStatusMeta.pillClassName,
+                    "h-3.5 w-3.5 shrink-0",
+                    secStatus === "mastered"
+                      ? "text-ok-fg"
+                      : secStatus === "in_review"
+                        ? "text-warn-fg"
+                        : "text-ink-muted/60",
                   )}
-                >
-                  <StatusIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  <span>{secStatusMeta.labelEs}</span>
-                </span>
+                  aria-hidden="true"
+                />
+                <span>{meta.label}</span>
+                <span className="visually-hidden">({secStatusMeta.labelEs})</span>
               </button>
             );
           })}
 
-          {/* 6.ª Pestaña Opcional: Vocabulario */}
           <button
             ref={(el) => {
               tabButtonRefs.current.vocabulary = el;
@@ -297,23 +301,21 @@ export function DayStudyPage({ dayNumber, onOpenSettings }: DayStudyPageProps) {
             aria-selected={activeTab === "vocabulary"}
             tabIndex={activeTab === "vocabulary" ? 0 : -1}
             onClick={() => setActiveTab("vocabulary")}
-            className="inline-flex min-h-12 shrink-0 snap-start items-center gap-2 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-muted/55"
+            className={cn(
+              "-mb-px inline-flex min-h-12 shrink-0 snap-start items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors",
+              activeTab === "vocabulary"
+                ? "border-brand font-semibold text-brand"
+                : "border-transparent text-ink-muted hover:text-ink",
+            )}
           >
-            <BookMarked className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+            <BookMarked className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Vocabulario</span>
-            <span
-              className={cn(
-                "inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium tabular-nums",
-                dayVocabSummary.total > 0 && dayVocabSummary.mastered === dayVocabSummary.total
-                  ? "border-ok-border/40 bg-ok-bg text-ok-fg"
-                  : "border-info-border/35 bg-info-bg text-info-fg",
-              )}
-            >
+            <span className="text-xs font-normal tabular-nums text-ink-muted">
               {dayVocabSummary.mastered}/{dayVocabSummary.total}
             </span>
           </button>
         </div>
-      </section>
+      </header>
 
       {/* Panel de la pestaña activa */}
       <div role="tabpanel" aria-labelledby={`${baseTabId}-tab-${activeTab}`} className="space-y-6">
@@ -325,40 +327,32 @@ export function DayStudyPage({ dayNumber, onOpenSettings }: DayStudyPageProps) {
           />
         ) : (
           <>
-            {/* Cabecera y estado de la sección oficial activa */}
-            <section className="ocean-card rounded-2xl p-5">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="max-w-[68ch]">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-semibold text-brand">
-                      {ITEP_SKILLS_META.find((m) => m.skill === activeTab)?.label}
-                    </span>
-                    <span className="text-xs text-ink-muted tabular-nums">
-                      · {day.sections[activeTab].estimatedMinutes} min de práctica
-                    </span>
-                  </div>
-                  <h2 lang="en" className="mt-1 text-lg font-bold text-ink">
-                    {day.sections[activeTab].title}
-                  </h2>
-                  <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-ink-muted">
-                    {day.sections[activeTab].focusSummaryEs}
-                  </p>
-                </div>
-
-                <div className="space-y-1">
-                  <span className="block text-xs font-semibold text-ink-muted">
-                    Estado de esta sección
-                  </span>
-                  <StatusSegmentedControl
-                    value={getSectionStatus(day.dayNumber, activeTab)}
-                    onChange={(next) => setSectionStatus(day.dayNumber, activeTab, next)}
-                    groupLabel={`Estado de dominio en ${activeTab} del Día ${day.dayNumber}`}
-                  />
-                </div>
+            {/* Barra ligera de estado de la sección activa */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-bold text-ink">
+                  {activeTab === "grammar"
+                    ? "Gramática · Completar y detectar errores"
+                    : activeTab === "listening"
+                      ? "Comprensión auditiva · Una sola escucha"
+                      : activeTab === "reading"
+                        ? "Lectura académica · Dos pasajes"
+                        : activeTab === "writing"
+                          ? "Escritura · Sin autocorrector"
+                          : "Expresión oral · Grabación guiada"}
+                </h2>
+                <p className="mt-0.5 text-xs text-ink-muted tabular-nums">
+                  {day.sections[activeTab].estimatedMinutes} min estimados
+                </p>
               </div>
-            </section>
 
-            {/* Runner interactivo correspondiente */}
+              <StatusSegmentedControl
+                value={getSectionStatus(day.dayNumber, activeTab)}
+                onChange={(next) => setSectionStatus(day.dayNumber, activeTab, next)}
+                groupLabel={`Estado de dominio en ${activeTab} del Día ${day.dayNumber}`}
+              />
+            </div>
+
             {activeTab === "grammar" ? (
               <GrammarRunner
                 key={`${day.dayNumber}-grammar`}
@@ -403,25 +397,22 @@ export function DayStudyPage({ dayNumber, onOpenSettings }: DayStudyPageProps) {
         )}
       </div>
 
-      {/* Checklist de cierre diario */}
-      <section className="ocean-card rounded-2xl p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/80 pb-4">
-          <div className="flex items-center gap-2.5">
-            <ClipboardList className="h-5 w-5 text-brand" aria-hidden="true" />
-            <h2 className="text-base font-bold text-ink">Cierre del Día {day.dayNumber}</h2>
-          </div>
+      {/* Cierre del día */}
+      <section className="ocean-card rounded-3xl p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
+          <h2 className="text-base font-bold text-ink">Al terminar el Día {day.dayNumber}</h2>
 
           <button
             type="button"
             onClick={() => setDayStatus(day.dayNumber, "mastered")}
-            className="ocean-primary-btn inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
+            className="ocean-primary-btn inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold"
           >
             <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Marcar Día {day.dayNumber} como dominado</span>
           </button>
         </div>
 
-        <div className="mt-4 space-y-2.5">
+        <div className="space-y-2.5 border-t border-line/60 pt-4">
           {day.dailyChecklistEs.map((itemText, idx) => {
             const checkKey = `${day.dayNumber}-chk-${idx}`;
             const isChecked = Boolean(checkedDailyItems[checkKey]);
@@ -442,8 +433,8 @@ export function DayStudyPage({ dayNumber, onOpenSettings }: DayStudyPageProps) {
                 <label
                   htmlFor={checkKey}
                   className={cn(
-                    "cursor-pointer text-xs sm:text-sm leading-relaxed",
-                    isChecked ? "line-through text-ink-muted" : "text-ink",
+                    "cursor-pointer text-xs leading-relaxed sm:text-sm",
+                    isChecked ? "text-ink-muted line-through" : "text-ink",
                   )}
                 >
                   {itemText}

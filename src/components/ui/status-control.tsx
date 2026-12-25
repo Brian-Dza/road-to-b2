@@ -30,22 +30,22 @@ export const STUDY_STATUS_META: Readonly<Record<StudyStatus, StudyStatusVisualMe
     status: "pending",
     labelEs: "Pendiente",
     Icon: Circle,
-    pillClassName: "border-line bg-muted/75 text-ink-muted",
-    activeBtnClassName: "border-line-strong bg-card text-ink font-semibold shadow-xs",
+    pillClassName: "bg-muted/85 text-ink-muted",
+    activeBtnClassName: "bg-card text-ink font-semibold shadow-xs",
   },
   in_review: {
     status: "in_review",
     labelEs: "En repaso",
     Icon: RotateCcw,
-    pillClassName: "border-warn-border/40 bg-warn-bg text-warn-fg",
-    activeBtnClassName: "border-warn-border/70 bg-warn-bg text-warn-fg font-semibold",
+    pillClassName: "bg-warn-bg text-warn-fg",
+    activeBtnClassName: "bg-warn-bg text-warn-fg font-semibold shadow-xs",
   },
   mastered: {
     status: "mastered",
     labelEs: "Dominado",
     Icon: CheckCircle2,
-    pillClassName: "border-ok-border/40 bg-ok-bg text-ok-fg",
-    activeBtnClassName: "border-ok-border/70 bg-ok-bg text-ok-fg font-semibold",
+    pillClassName: "bg-ok-bg text-ok-fg",
+    activeBtnClassName: "bg-ok-bg text-ok-fg font-semibold shadow-xs",
   },
 };
 
@@ -109,7 +109,7 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium",
         meta.pillClassName,
         className,
       )}
@@ -138,7 +138,7 @@ export function StatusSelectControl({
   return (
     <div
       className={cn(
-        "inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3 py-1 text-xs font-medium transition-colors",
+        "inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-medium transition-colors",
         meta.pillClassName,
         className,
       )}
@@ -183,7 +183,7 @@ export function StatusSegmentedControl({
     <fieldset
       aria-label={groupLabel}
       className={cn(
-        "inline-flex flex-wrap items-center gap-1 rounded-xl border border-line bg-muted/65 p-1",
+        "inline-flex flex-wrap items-center gap-1 rounded-xl bg-muted/75 p-1",
         className,
       )}
     >
@@ -198,10 +198,10 @@ export function StatusSegmentedControl({
             aria-pressed={isSelected}
             onClick={() => onChange(st)}
             className={cn(
-              "inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs transition-all",
+              "inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 py-1 text-xs transition-all",
               isSelected
                 ? meta.activeBtnClassName
-                : "border-transparent bg-transparent text-ink-muted hover:bg-card/80 hover:text-ink",
+                : "bg-transparent text-ink-muted hover:bg-card/70 hover:text-ink",
             )}
           >
             <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

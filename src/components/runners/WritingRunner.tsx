@@ -171,20 +171,20 @@ function WritingTaskCard({
 
   let wordRangeLabelEs = `Sin iniciar (meta oficial: ${task.minWords}–${task.maxWords} palabras)`;
   let WordIcon = Circle;
-  let wordBadgeClass = "border-line bg-muted text-ink-muted";
+  let wordBadgeClass = "bg-card/85 text-ink-muted";
 
   if (isOptimalWords) {
     wordRangeLabelEs = `En zona óptima B2 (${task.minWords}–${task.maxWords} palabras)`;
     WordIcon = CheckCircle2;
-    wordBadgeClass = "border-ok-border/70 bg-ok-bg text-ok-fg";
+    wordBadgeClass = "bg-ok-bg text-ok-fg";
   } else if (isUnderWords) {
     wordRangeLabelEs = `Bajo el mínimo (${task.minWords - wordCount} palabras para ${task.minWords})`;
     WordIcon = AlertTriangle;
-    wordBadgeClass = "border-warn-border/70 bg-warn-bg text-warn-fg";
+    wordBadgeClass = "bg-warn-bg text-warn-fg";
   } else if (isOverWords) {
     wordRangeLabelEs = `Sobre el rango recomendado (máx. sugerido ${task.maxWords})`;
     WordIcon = AlertTriangle;
-    wordBadgeClass = "border-warn-border/70 bg-warn-bg text-warn-fg";
+    wordBadgeClass = "bg-warn-bg text-warn-fg";
   }
 
   return (
@@ -224,7 +224,7 @@ function WritingTaskCard({
             onElapsedChange={handleElapsedUpdate}
           />
 
-          <div className="rounded-2xl border border-brand/20 bg-brand-soft/45 p-4 text-xs leading-relaxed text-ink">
+          <div className="rounded-2xl bg-brand-soft/45 p-4 text-xs leading-relaxed text-ink">
             <div className="flex items-start gap-2">
               <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
               <p>
@@ -238,7 +238,7 @@ function WritingTaskCard({
                 <span
                   key={connector}
                   lang="en"
-                  className="rounded-lg border border-line/80 bg-card px-2 py-0.5 font-mono text-xs font-medium text-ink"
+                  className="rounded-full bg-card/90 px-2.5 py-0.5 font-mono text-xs font-medium text-ink"
                 >
                   {connector}
                 </span>
@@ -287,7 +287,7 @@ function WritingTaskCard({
             </span>
             <span
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium tabular-nums",
+                "inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-medium tabular-nums",
                 wordBadgeClass,
               )}
             >
@@ -299,15 +299,13 @@ function WritingTaskCard({
         </div>
       </div>
 
-      {/* Herramientas de autoevaluación, IA y respuesta modelo (solo en estudio o revisión post-mock) */}
       {mode !== "mock" ? (
-        <div className="mt-5 space-y-4 border-t border-line/80 pt-4">
-          {/* Acciones de Evaluación IA */}
+        <div className="mt-5 space-y-4 border-t border-line/65 pt-4">
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={handleCopyPrompt}
-              className="ocean-primary-btn inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
+              className="ocean-primary-btn inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold"
             >
               {copyStatus === "copied" ? (
                 <>
@@ -327,17 +325,17 @@ function WritingTaskCard({
                 type="button"
                 disabled={aiStatus === "loading"}
                 onClick={handleGeminiEvaluate}
-                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-brand/35 bg-brand-soft/75 px-4 py-2 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft disabled:opacity-60"
+                className="inline-flex min-h-10 items-center gap-2 rounded-full bg-brand-soft px-4 py-2 text-xs font-semibold text-brand transition-colors hover:bg-brand hover:text-on-brand disabled:opacity-60"
               >
                 {aiStatus === "loading" ? (
                   <>
                     <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
-                    <span>Evaluando con Gemini…</span>
+                    <span>Revisando con IA…</span>
                   </>
                 ) : (
                   <>
                     <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Evaluar con Gemini</span>
+                    <span>Revisar con IA</span>
                   </>
                 )}
               </button>
@@ -345,20 +343,20 @@ function WritingTaskCard({
               <button
                 type="button"
                 onClick={() => onOpenSettings?.()}
-                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-muted/80 px-3.5 py-2 text-xs font-medium text-ink-muted transition-colors hover:bg-brand-soft hover:text-brand"
               >
-                <KeyRound className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
-                <span>Evaluar con Gemini (configurar clave)</span>
+                <KeyRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Activar revisión automática</span>
               </button>
             )}
 
             {copyStatus === "copied" ? (
-              <output className="text-xs font-semibold text-ok-fg">
-                Listo para pegar en ChatGPT, Claude o Gemini.
+              <output className="text-xs font-medium text-ok-fg">
+                Listo para pegar en tu asistente favorito.
               </output>
             ) : null}
             {copyStatus === "error" ? (
-              <p role="alert" className="text-xs font-semibold text-err-fg">
+              <p role="alert" className="text-xs font-medium text-err-fg">
                 No se pudo copiar al portapapeles desde este navegador.
               </p>
             ) : null}

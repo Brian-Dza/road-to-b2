@@ -1,15 +1,4 @@
-import {
-  BookMarked,
-  CheckCircle2,
-  Clock,
-  Layers,
-  Pencil,
-  Plus,
-  RotateCcw,
-  Search,
-  Sparkles,
-  Trash2,
-} from "lucide-react";
+import { CheckCircle2, Pencil, Plus, RotateCcw, Search, Trash2 } from "lucide-react";
 import {
   type KeyboardEvent,
   useCallback,
@@ -19,7 +8,6 @@ import {
   useRef,
   useState,
 } from "react";
-import { Badge } from "@/components/ui/badge.tsx";
 import { StatusBadge } from "@/components/ui/status-control.tsx";
 import { VocabularyAudioButton } from "@/components/vocabulary/VocabularyAudioButton.tsx";
 import {
@@ -30,6 +18,7 @@ import { VocabularyFormDialog } from "@/components/vocabulary/VocabularyFormDial
 import { useProgress } from "@/context/progress-context.tsx";
 import { curriculumRegistry } from "@/data/curriculum-registry.ts";
 import { formatDueRelativeEs, getVocabularyItemStatus, isVocabularyRecordDue } from "@/lib/srs.ts";
+import { cn } from "@/lib/utils.ts";
 import type { StudyStatus } from "@/schemas/curriculum.schema.ts";
 import {
   type CustomVocabularyItem,
@@ -44,10 +33,9 @@ type DeckScopePreset = "due_today" | "all" | "custom_only" | "by_cefr" | "by_day
 const HUB_TABS: readonly {
   readonly id: VocabularyHubTab;
   readonly labelEs: string;
-  readonly Icon: typeof BookMarked;
 }[] = [
-  { id: "srs_session", labelEs: "Tarjetas de repaso", Icon: BookMarked },
-  { id: "bank_explorer", labelEs: "Explorar banco", Icon: Layers },
+  { id: "srs_session", labelEs: "Tarjetas de repaso" },
+  { id: "bank_explorer", labelEs: "Explorar banco" },
 ];
 
 const ALL_DAYS: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
@@ -84,14 +72,12 @@ export function VocabularyPage({ initialDayFilter, onOpenSettings }: VocabularyP
   const [activeTab, setActiveTab] = useState<VocabularyHubTab>("srs_session");
   const [editingItem, setEditingItem] = useState<CustomVocabularyItem | null>(null);
 
-  // Controles de alcance para la sesión de repaso
   const [deckPreset, setDeckPreset] = useState<DeckScopePreset>(() =>
     initialDayFilter ? "by_day" : "due_today",
   );
   const [deckCefr, setDeckCefr] = useState<VocabCefrLevel>("B2");
   const [deckDay, setDeckDay] = useState<number>(() => initialDayFilter ?? 1);
 
-  // Controles de búsqueda y filtrado del Explorador
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [cefrFilter, setCefrFilter] = useState<"ALL" | VocabCefrLevel>("ALL");
   const [statusFilter, setStatusFilter] = useState<"ALL" | StudyStatus>("ALL");
@@ -246,90 +232,65 @@ export function VocabularyPage({ initialDayFilter, onOpenSettings }: VocabularyP
   };
 
   const deckScopeKey = `${deckPreset}-${deckCefr}-${deckDay}`;
+  const selectClass =
+    "min-h-10 rounded-xl border border-line bg-card px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-line-strong focus:border-brand";
 
   return (
-    <div className="space-y-6">
-      {/* Encabezado Principal de Vocabulario Inteligente · Byme Lenguage */}
-      <header className="ocean-card rounded-3xl p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="max-w-[66ch]">
-            <p className="text-xs font-semibold uppercase tracking-wider text-brand">
-              Byme Lenguage · Niveles A1 a C2
+    <div className="mx-auto max-w-5xl space-y-8">
+      {/* Cabecera abierta sin saturación de cajas */}
+      <header className="space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-xl">
+            <p className="text-xs font-semibold uppercase tracking-widest text-brand">
+              Niveles A1 a C2
             </p>
             <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-              Vocabulario Inteligente
+              Vocabulario
             </h1>
-            <p className="mt-1.5 text-xs leading-relaxed text-ink-muted sm:text-sm">
-              Practica vocabulario académico para iTEP con tarjetas de repaso inteligente, audio en
-              inglés y tu propia colección de palabras.
+            <p className="mt-1.5 text-sm text-ink-muted">
+              Practica palabras útiles con pronunciación en inglés y añade las tuyas propias.
             </p>
           </div>
 
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="ocean-primary-btn inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold"
+            className="ocean-primary-btn inline-flex min-h-10 items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold"
           >
             <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Agregar palabra</span>
           </button>
         </div>
 
-        {/* Franja de 4 métricas limpias */}
-        <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="rounded-2xl bg-muted/50 p-4">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
-              <Layers className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
-              <span>Total de tarjetas</span>
-            </div>
-            <p className="mt-1.5 text-2xl font-bold tabular-nums text-ink">{metrics.totalCount}</p>
-            <p className="mt-0.5 text-[11px] tabular-nums text-ink-muted">
-              60 base · {metrics.customCount} propias
-            </p>
-          </div>
-
-          <div className="rounded-2xl bg-muted/50 p-4">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
-              <Clock className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
-              <span>Para hoy</span>
-            </div>
-            <p className="mt-1.5 text-2xl font-bold tabular-nums text-brand">{metrics.dueCount}</p>
-            <p className="mt-0.5 text-[11px] text-ink-muted">Listas para repasar</p>
-          </div>
-
-          <div className="rounded-2xl bg-muted/50 p-4">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
-              <RotateCcw className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
-              <span>En repaso</span>
-            </div>
-            <p className="mt-1.5 text-2xl font-bold tabular-nums text-ink">
-              {metrics.inReviewCount}
-            </p>
-            <p className="mt-0.5 text-[11px] text-ink-muted">En práctica frecuente</p>
-          </div>
-
-          <div className="rounded-2xl bg-muted/50 p-4">
-            <div className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
-              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-ok-fg" aria-hidden="true" />
-              <span>Dominadas</span>
-            </div>
-            <p className="mt-1.5 text-2xl font-bold tabular-nums text-ink">
+        {/* Resumen limpio en una sola barra */}
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-2 text-xs text-ink-muted tabular-nums">
+          <span>
+            <strong className="text-sm text-ink">{metrics.totalCount}</strong> tarjetas (60 base ·{" "}
+            {metrics.customCount} propias)
+          </span>
+          <span>
+            <strong className="text-sm text-brand">{metrics.dueCount}</strong> para hoy
+          </span>
+          <span>
+            <strong className="text-sm text-ink">{metrics.inReviewCount}</strong> en repaso
+          </span>
+          <span>
+            <strong className="text-sm text-ok-fg">
               {metrics.masteredCount} / {metrics.totalCount}
-            </p>
-            <p className="mt-0.5 text-[11px] text-ink-muted">Aprendidas con seguridad</p>
-          </div>
+            </strong>{" "}
+            dominadas
+          </span>
         </div>
 
-        {/* Pestañas principales del Hub */}
+        {/* Pestañas limpias */}
         <div
           role="tablist"
-          aria-label="Modos de Vocabulario Inteligente"
+          aria-label="Modos de Vocabulario"
           onKeyDown={handleTabKeyDown}
-          className="mt-5 flex snap-x snap-proximity overflow-x-auto border-b border-line/80"
+          className="flex overflow-x-auto border-b border-line/70"
         >
           {HUB_TABS.map((tab) => {
             const isSelected = activeTab === tab.id;
-            const Icon = tab.Icon;
             const tabDomId = `${baseTabId}-tab-${tab.id}`;
             return (
               <button
@@ -343,14 +304,16 @@ export function VocabularyPage({ initialDayFilter, onOpenSettings }: VocabularyP
                 aria-selected={isSelected}
                 tabIndex={isSelected ? 0 : -1}
                 onClick={() => setActiveTab(tab.id)}
-                className="inline-flex min-h-12 shrink-0 snap-start items-center gap-2 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-muted/55"
+                className={cn(
+                  "inline-flex min-h-11 shrink-0 items-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors",
+                  isSelected ? "font-semibold text-brand" : "text-ink-muted hover:text-ink",
+                )}
               >
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{tab.labelEs}</span>
                 {tab.id === "bank_explorer" ? (
-                  <Badge variant="neutral" className="tabular-nums">
-                    {allVocabularyItems.length}
-                  </Badge>
+                  <span className="text-xs font-normal text-ink-muted tabular-nums">
+                    ({allVocabularyItems.length})
+                  </span>
                 ) : null}
               </button>
             );
@@ -358,118 +321,111 @@ export function VocabularyPage({ initialDayFilter, onOpenSettings }: VocabularyP
         </div>
       </header>
 
-      {/* Panel Activo */}
-      <div role="tabpanel" aria-labelledby={`${baseTabId}-tab-${activeTab}`} className="space-y-5">
+      {/* Panel activo */}
+      <div role="tabpanel" aria-labelledby={`${baseTabId}-tab-${activeTab}`} className="space-y-6">
         {activeTab === "srs_session" ? (
-          <>
-            {/* Selector de mazo */}
-            <section className="ocean-card rounded-2xl p-4 sm:p-5">
-              <div className="flex flex-wrap items-end gap-3">
-                <div className="min-w-52 flex-1">
-                  <label htmlFor={deckPresetId} className="block text-xs font-semibold text-ink">
-                    Qué tarjetas practicar
+          <div className="mx-auto max-w-2xl space-y-5">
+            {/* Barra ligera de alcance sin caja envolvente */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <label htmlFor={deckPresetId} className="visually-hidden">
+                Qué tarjetas practicar
+              </label>
+              <select
+                id={deckPresetId}
+                value={deckPreset}
+                onChange={(e) => setDeckPreset(e.target.value as DeckScopePreset)}
+                className={cn(selectClass, "flex-1 min-w-48")}
+              >
+                <option value="due_today">Recomendadas para hoy</option>
+                <option value="all">Todas las tarjetas (A1–C2)</option>
+                <option value="by_day">Por día del plan (Días 1–15)</option>
+                <option value="by_cefr">Por nivel (A1 a C2)</option>
+                <option value="custom_only">Mis palabras ({metrics.customCount})</option>
+              </select>
+
+              {deckPreset === "by_cefr" ? (
+                <>
+                  <label htmlFor={deckCefrId} className="visually-hidden">
+                    Nivel
                   </label>
                   <select
-                    id={deckPresetId}
-                    value={deckPreset}
-                    onChange={(e) => setDeckPreset(e.target.value as DeckScopePreset)}
-                    className="mt-1.5 min-h-11 w-full rounded-xl border border-line bg-canvas/55 px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-line-strong focus:border-brand focus:bg-card"
+                    id={deckCefrId}
+                    value={deckCefr}
+                    onChange={(e) => setDeckCefr(VocabCefrLevelSchema.parse(e.target.value))}
+                    className={selectClass}
                   >
-                    <option value="due_today">Recomendadas para hoy</option>
-                    <option value="all">Todas las tarjetas (A1–C2)</option>
-                    <option value="by_day">Por día del plan (Días 1–15)</option>
-                    <option value="by_cefr">Por nivel (A1 a C2)</option>
-                    <option value="custom_only">Mis palabras ({metrics.customCount})</option>
+                    {VocabCefrLevelSchema.options.map((lvl) => (
+                      <option key={lvl} value={lvl}>
+                        Nivel {lvl}
+                      </option>
+                    ))}
                   </select>
-                </div>
+                </>
+              ) : null}
 
-                {deckPreset === "by_cefr" ? (
-                  <div className="min-w-40">
-                    <label htmlFor={deckCefrId} className="block text-xs font-semibold text-ink">
-                      Nivel
-                    </label>
-                    <select
-                      id={deckCefrId}
-                      value={deckCefr}
-                      onChange={(e) => setDeckCefr(VocabCefrLevelSchema.parse(e.target.value))}
-                      className="mt-1.5 min-h-11 w-full rounded-xl border border-line bg-canvas/55 px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-line-strong focus:border-brand focus:bg-card"
-                    >
-                      {VocabCefrLevelSchema.options.map((lvl) => (
-                        <option key={lvl} value={lvl}>
-                          Nivel {lvl}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                ) : null}
+              {deckPreset === "by_day" ? (
+                <>
+                  <label htmlFor={deckDayId} className="visually-hidden">
+                    Día del plan
+                  </label>
+                  <select
+                    id={deckDayId}
+                    value={deckDay}
+                    onChange={(e) => setDeckDay(Number.parseInt(e.target.value, 10))}
+                    className={cn(selectClass, "tabular-nums")}
+                  >
+                    {ALL_DAYS.map((dayNum) => (
+                      <option key={dayNum} value={dayNum}>
+                        Día {dayNum}
+                      </option>
+                    ))}
+                  </select>
+                </>
+              ) : null}
 
-                {deckPreset === "by_day" ? (
-                  <div className="min-w-48">
-                    <label htmlFor={deckDayId} className="block text-xs font-semibold text-ink">
-                      Día del plan
-                    </label>
-                    <select
-                      id={deckDayId}
-                      value={deckDay}
-                      onChange={(e) => setDeckDay(Number.parseInt(e.target.value, 10))}
-                      className="mt-1.5 min-h-11 w-full rounded-xl border border-line bg-canvas/55 px-3 py-2 text-xs font-medium tabular-nums text-ink transition-colors hover:border-line-strong focus:border-brand focus:bg-card"
-                    >
-                      {ALL_DAYS.map((dayNum) => (
-                        <option key={dayNum} value={dayNum}>
-                          Día {dayNum}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                ) : null}
-
-                <Badge variant="default" className="min-h-11 px-3.5 text-xs tabular-nums">
-                  {sessionDeckItems.length} {sessionDeckItems.length === 1 ? "tarjeta" : "tarjetas"}
-                </Badge>
-              </div>
-            </section>
+              <span className="text-xs font-medium text-ink-muted tabular-nums">
+                {sessionDeckItems.length} {sessionDeckItems.length === 1 ? "tarjeta" : "tarjetas"}
+              </span>
+            </div>
 
             <VocabularyFlashcardDeck
               items={sessionDeckItems}
               deckScopeKey={deckScopeKey}
               emptyMessageEs={
                 deckPreset === "custom_only"
-                  ? "Todavía no has agregado palabras propias. Usa el botón inferior para crear tu primera tarjeta."
-                  : "No hay tarjetas disponibles para este filtro."
+                  ? "Todavía no has agregado palabras propias. Crea tu primera tarjeta con el botón de abajo."
+                  : "No hay tarjetas para este filtro."
               }
               onOpenAddModal={handleOpenCreate}
             />
-          </>
+          </div>
         ) : (
-          <>
-            {/* Buscador y Filtros semánticos (<search>) */}
-            <search className="ocean-card rounded-2xl p-4 sm:p-5">
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-                <div className="sm:col-span-2 lg:col-span-1">
-                  <label htmlFor={searchInputId} className="block text-xs font-semibold text-ink">
+          <div className="space-y-5">
+            <search className="space-y-3">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+                <div className="relative sm:col-span-2 lg:col-span-1">
+                  <label htmlFor={searchInputId} className="visually-hidden">
                     Buscar palabra
                   </label>
-                  <div className="relative mt-1.5">
-                    <Search
-                      className="pointer-events-none absolute top-3.5 left-3 h-4 w-4 text-ink-muted"
-                      aria-hidden="true"
-                    />
-                    <input
-                      id={searchInputId}
-                      type="search"
-                      value={searchQuery}
-                      autoCorrect="off"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Ej. corroborate..."
-                      className="min-h-11 w-full rounded-xl border border-line bg-canvas/55 py-2 pr-3 pl-9 text-xs text-ink transition-colors hover:border-line-strong focus:border-brand focus:bg-card"
-                    />
-                  </div>
+                  <Search
+                    className="pointer-events-none absolute top-3 left-3 h-4 w-4 text-ink-muted"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id={searchInputId}
+                    type="search"
+                    value={searchQuery}
+                    autoCorrect="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Buscar palabra..."
+                    className="min-h-10 w-full rounded-xl border border-line bg-card py-1.5 pr-3 pl-9 text-xs text-ink transition-colors hover:border-line-strong focus:border-brand"
+                  />
                 </div>
 
                 <div>
-                  <label htmlFor={cefrFilterId} className="block text-xs font-semibold text-ink">
+                  <label htmlFor={cefrFilterId} className="visually-hidden">
                     Nivel
                   </label>
                   <select
@@ -482,9 +438,9 @@ export function VocabularyPage({ initialDayFilter, onOpenSettings }: VocabularyP
                           : VocabCefrLevelSchema.parse(e.target.value),
                       )
                     }
-                    className="mt-1.5 min-h-11 w-full rounded-xl border border-line bg-canvas/55 px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-line-strong focus:border-brand focus:bg-card"
+                    className={cn(selectClass, "w-full")}
                   >
-                    <option value="ALL">Todos (A1–C2)</option>
+                    <option value="ALL">Todos los niveles</option>
                     {VocabCefrLevelSchema.options.map((lvl) => (
                       <option key={lvl} value={lvl}>
                         Nivel {lvl}
@@ -494,16 +450,16 @@ export function VocabularyPage({ initialDayFilter, onOpenSettings }: VocabularyP
                 </div>
 
                 <div>
-                  <label htmlFor={statusFilterId} className="block text-xs font-semibold text-ink">
+                  <label htmlFor={statusFilterId} className="visually-hidden">
                     Estado
                   </label>
                   <select
                     id={statusFilterId}
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value as "ALL" | StudyStatus)}
-                    className="mt-1.5 min-h-11 w-full rounded-xl border border-line bg-canvas/55 px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-line-strong focus:border-brand focus:bg-card"
+                    className={cn(selectClass, "w-full")}
                   >
-                    <option value="ALL">Todos</option>
+                    <option value="ALL">Todos los estados</option>
                     <option value="pending">Pendiente</option>
                     <option value="in_review">En repaso</option>
                     <option value="mastered">Dominado</option>
@@ -511,7 +467,7 @@ export function VocabularyPage({ initialDayFilter, onOpenSettings }: VocabularyP
                 </div>
 
                 <div>
-                  <label htmlFor={originFilterId} className="block text-xs font-semibold text-ink">
+                  <label htmlFor={originFilterId} className="visually-hidden">
                     Origen
                   </label>
                   <select
@@ -520,7 +476,7 @@ export function VocabularyPage({ initialDayFilter, onOpenSettings }: VocabularyP
                     onChange={(e) =>
                       setOriginFilter(e.target.value as "ALL" | "curated" | "custom")
                     }
-                    className="mt-1.5 min-h-11 w-full rounded-xl border border-line bg-canvas/55 px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-line-strong focus:border-brand focus:bg-card"
+                    className={cn(selectClass, "w-full")}
                   >
                     <option value="ALL">Todo el banco</option>
                     <option value="curated">Banco base (60)</option>
@@ -529,16 +485,16 @@ export function VocabularyPage({ initialDayFilter, onOpenSettings }: VocabularyP
                 </div>
 
                 <div>
-                  <label htmlFor={dayFilterId} className="block text-xs font-semibold text-ink">
+                  <label htmlFor={dayFilterId} className="visually-hidden">
                     Día del plan
                   </label>
                   <select
                     id={dayFilterId}
                     value={dayFilter}
                     onChange={(e) => setDayFilter(Number.parseInt(e.target.value, 10))}
-                    className="mt-1.5 min-h-11 w-full rounded-xl border border-line bg-canvas/55 px-3 py-2 text-xs font-medium tabular-nums text-ink transition-colors hover:border-line-strong focus:border-brand focus:bg-card"
+                    className={cn(selectClass, "w-full tabular-nums")}
                   >
-                    <option value={0}>Cualquier día (1–15)</option>
+                    <option value={0}>Cualquier día</option>
                     {ALL_DAYS.map((dayNum) => (
                       <option key={dayNum} value={dayNum}>
                         Día {dayNum}
@@ -548,7 +504,7 @@ export function VocabularyPage({ initialDayFilter, onOpenSettings }: VocabularyP
                 </div>
               </div>
 
-              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-line/75 pt-3 text-xs text-ink-muted">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
                 <span className="tabular-nums">
                   Mostrando <strong className="text-ink">{filteredExplorerItems.length}</strong> de{" "}
                   {allVocabularyItems.length} tarjetas.
@@ -568,7 +524,7 @@ export function VocabularyPage({ initialDayFilter, onOpenSettings }: VocabularyP
                       setOriginFilter("ALL");
                       setDayFilter(0);
                     }}
-                    className="rounded-lg border border-line bg-card px-2.5 py-1 text-[11px] font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
+                    className="text-xs font-semibold text-brand hover:text-brand-hover"
                   >
                     Limpiar filtros
                   </button>
@@ -576,13 +532,10 @@ export function VocabularyPage({ initialDayFilter, onOpenSettings }: VocabularyP
               </div>
             </search>
 
-            {/* Cuadrícula de Tarjetas del Explorador */}
             {filteredExplorerItems.length === 0 ? (
-              <section className="ocean-card rounded-2xl border-dashed p-8 text-center">
-                <p className="text-sm font-medium text-ink-muted">
-                  Ninguna tarjeta coincide con los filtros actuales.
-                </p>
-              </section>
+              <p className="py-10 text-center text-sm text-ink-muted">
+                Ninguna tarjeta coincide con tu búsqueda.
+              </p>
             ) : (
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {filteredExplorerItems.map((item) => {
@@ -596,29 +549,15 @@ export function VocabularyPage({ initialDayFilter, onOpenSettings }: VocabularyP
                       className="ocean-card flex min-w-0 flex-col justify-between rounded-2xl p-5"
                     >
                       <div className="min-w-0 space-y-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <Badge variant="default">{item.cefrLevel}</Badge>
-                            <Badge variant="neutral">
-                              {PART_OF_SPEECH_LABELS_ES[item.partOfSpeech]}
-                            </Badge>
-                            {item.source === "custom" ? (
-                              <Badge variant="default">
-                                <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
-                                <span>Propia</span>
-                              </Badge>
-                            ) : null}
-                            {item.linkedDayNumbers.map((dNum) => (
-                              <a
-                                key={dNum}
-                                href={`#/day/${dNum}`}
-                                className="inline-flex items-center rounded-full border border-line bg-muted/65 px-2 py-0.5 text-[11px] font-medium tabular-nums text-ink-muted transition-colors hover:border-brand/50 hover:text-brand"
-                              >
-                                Día {dNum}
-                              </a>
-                            ))}
-                          </div>
-
+                        <div className="flex items-center justify-between gap-2 text-xs text-ink-muted">
+                          <span className="truncate">
+                            <strong className="font-semibold text-brand">{item.cefrLevel}</strong> ·{" "}
+                            {PART_OF_SPEECH_LABELS_ES[item.partOfSpeech]}
+                            {item.source === "custom" ? " · Propia" : ""}
+                            {item.linkedDayNumbers.length > 0
+                              ? ` · Día ${item.linkedDayNumbers.join(", ")}`
+                              : ""}
+                          </span>
                           <StatusBadge status={status} />
                         </div>
 
@@ -647,42 +586,18 @@ export function VocabularyPage({ initialDayFilter, onOpenSettings }: VocabularyP
                           ) : null}
                         </div>
 
-                        <p className="text-xs font-semibold leading-relaxed text-ink">
-                          {item.meaningEs}
+                        <p className="text-xs leading-relaxed text-ink">{item.meaningEs}</p>
+
+                        <p
+                          lang="en"
+                          className="rounded-xl bg-muted/45 px-3.5 py-2.5 text-xs leading-relaxed text-ink"
+                        >
+                          “{item.exampleEn}”
                         </p>
-
-                        <div className="rounded-xl bg-muted/45 p-3.5 text-xs leading-relaxed">
-                          <p lang="en" className="font-medium text-ink">
-                            “{item.exampleEn}”
-                          </p>
-                          {item.exampleTranslationEs ? (
-                            <p className="mt-1 text-ink-muted">{item.exampleTranslationEs}</p>
-                          ) : null}
-                        </div>
-
-                        {item.collocations.length > 0 ? (
-                          <div className="flex flex-wrap gap-1.5">
-                            {item.collocations.map((col) => (
-                              <span
-                                key={col}
-                                lang="en"
-                                className="rounded-lg border border-line/80 bg-canvas/70 px-2.5 py-0.5 text-[11px] font-medium text-ink-muted"
-                              >
-                                {col}
-                              </span>
-                            ))}
-                          </div>
-                        ) : null}
-
-                        {item.b1SynonymOrTrap ? (
-                          <p className="text-[11px] leading-relaxed text-ink-muted">
-                            <strong className="text-ink">Nota B2:</strong> {item.b1SynonymOrTrap}
-                          </p>
-                        ) : null}
                       </div>
 
-                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line/75 pt-3">
-                        <span className="text-[11px] font-medium tabular-nums text-ink-muted">
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line/60 pt-3">
+                        <span className="text-[11px] text-ink-muted tabular-nums">
                           {formatDueRelativeEs(rec)}
                         </span>
 
@@ -691,7 +606,7 @@ export function VocabularyPage({ initialDayFilter, onOpenSettings }: VocabularyP
                             <button
                               type="button"
                               onClick={() => recordVocabularySrsReview(item.id, "easy")}
-                              className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-ok-border/45 bg-ok-bg px-2.5 py-1 text-[11px] font-semibold text-ok-fg transition-colors hover:border-ok-border"
+                              className="inline-flex min-h-8 items-center gap-1 rounded-full bg-ok-bg px-3 py-1 text-[11px] font-semibold text-ok-fg"
                             >
                               <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                               <span>Dominada</span>
@@ -700,7 +615,7 @@ export function VocabularyPage({ initialDayFilter, onOpenSettings }: VocabularyP
                             <button
                               type="button"
                               onClick={() => recordVocabularySrsReview(item.id, "again")}
-                              className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-line bg-card px-2.5 py-1 text-[11px] font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
+                              className="inline-flex min-h-8 items-center gap-1 rounded-full bg-muted px-3 py-1 text-[11px] font-semibold text-ink"
                             >
                               <RotateCcw className="h-3 w-3" aria-hidden="true" />
                               <span>Repasar hoy</span>
@@ -712,7 +627,7 @@ export function VocabularyPage({ initialDayFilter, onOpenSettings }: VocabularyP
                               <button
                                 type="button"
                                 onClick={() => handleOpenEdit(item)}
-                                className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-line bg-card px-2.5 py-1 text-[11px] font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
+                                className="inline-flex min-h-8 items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold text-ink hover:bg-brand-soft hover:text-brand"
                               >
                                 <Pencil className="h-3 w-3" aria-hidden="true" />
                                 <span>Editar</span>
@@ -720,7 +635,7 @@ export function VocabularyPage({ initialDayFilter, onOpenSettings }: VocabularyP
                               <button
                                 type="button"
                                 onClick={() => deleteCustomVocabularyItem(item.id)}
-                                className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-err-border/45 bg-err-bg px-2.5 py-1 text-[11px] font-semibold text-err-fg transition-colors hover:border-err-border"
+                                className="inline-flex min-h-8 items-center gap-1 rounded-full bg-err-bg px-2.5 py-1 text-[11px] font-semibold text-err-fg"
                               >
                                 <Trash2 className="h-3 w-3" aria-hidden="true" />
                                 <span>Eliminar</span>
@@ -734,7 +649,7 @@ export function VocabularyPage({ initialDayFilter, onOpenSettings }: VocabularyP
                 })}
               </div>
             )}
-          </>
+          </div>
         )}
       </div>
 

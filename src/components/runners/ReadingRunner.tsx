@@ -271,19 +271,19 @@ export function ReadingRunner({
                   ) : null}
 
                   {isRevealed ? (
-                    <div className="mt-3 space-y-2 rounded-xl border border-line/80 bg-card p-3.5">
+                    <div className="mt-3 space-y-2 rounded-2xl bg-muted/45 p-3.5">
                       {selectedChoice === undefined ? (
-                        <p className="inline-flex items-center gap-1.5 text-xs font-bold text-warn-fg">
+                        <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-warn-fg">
                           <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                           <span>Sin responder · Correcta: {question.correctOptionId}</span>
                         </p>
                       ) : isCorrect ? (
-                        <p className="inline-flex items-center gap-1.5 text-xs font-bold text-ok-fg">
+                        <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-ok-fg">
                           <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                           <span>Respuesta correcta ({question.correctOptionId})</span>
                         </p>
                       ) : (
-                        <p className="inline-flex items-center gap-1.5 text-xs font-bold text-err-fg">
+                        <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-err-fg">
                           <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                           <span>
                             Elegiste {selectedChoice} · Correcta: {question.correctOptionId}
@@ -296,12 +296,12 @@ export function ReadingRunner({
                           <div
                             key={opt.id}
                             className={cn(
-                              "rounded-lg border px-2.5 py-1.5 text-xs leading-relaxed",
+                              "rounded-xl px-3 py-2 text-xs leading-relaxed",
                               opt.id === question.correctOptionId
-                                ? "border-ok-border/40 bg-ok-bg text-ok-fg"
+                                ? "bg-ok-bg text-ok-fg"
                                 : opt.id === selectedChoice
-                                  ? "border-err-border/40 bg-err-bg text-err-fg"
-                                  : "border-line/70 bg-muted/35 text-ink-muted",
+                                  ? "bg-err-bg text-err-fg"
+                                  : "bg-card/80 text-ink-muted",
                             )}
                           >
                             <strong className="font-mono">[{opt.id}] </strong>

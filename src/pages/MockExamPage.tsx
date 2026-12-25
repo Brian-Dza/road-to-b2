@@ -1,13 +1,4 @@
-import {
-  ArrowLeft,
-  ArrowRight,
-  Award,
-  CheckCircle2,
-  Clock,
-  Play,
-  ShieldCheck,
-  Timer,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Award, CheckCircle2, Play, Timer } from "lucide-react";
 import { useCallback, useId, useMemo, useRef, useState } from "react";
 import { GrammarRunner } from "@/components/runners/GrammarRunner.tsx";
 import { ListeningRunner } from "@/components/runners/ListeningRunner.tsx";
@@ -42,14 +33,14 @@ const OFFICIAL_MOCK_SPECS: readonly {
     dayNumber: 8,
     labelEs: "Simulacro Intermedio #1 (Día 8)",
     descriptionEs:
-      "Evaluación completa de 80 minutos a mitad del plan para medir tu ritmo real e identificar qué conviene reforzar en la última etapa.",
+      "Evaluación completa de 80 minutos a mitad del plan para medir tu avance y ver qué áreas conviene reforzar.",
   },
   {
     id: "mock-final-day14",
     dayNumber: 14,
     labelEs: "Simulacro Final #2 (Día 14)",
     descriptionEs:
-      "Ensayo general antes del examen real para confirmar que alcanzas un margen sólido de nivel B2 (3.8 o superior).",
+      "Ensayo general antes del examen real para confirmar que alcanzas un margen sólido de nivel B2.",
   },
 ];
 
@@ -183,70 +174,47 @@ function MockExamRunnerSession({
 
   if (sessionPhase === "briefing") {
     return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between gap-2">
-          <a
-            href="#/mocks"
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Volver a Simulacros</span>
-          </a>
-        </div>
+      <div className="mx-auto max-w-4xl space-y-6">
+        <a
+          href="#/mocks"
+          className="inline-flex min-h-9 items-center gap-1.5 text-xs font-medium text-ink-muted transition-colors hover:text-brand"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <span>Volver a Simulacros</span>
+        </a>
 
-        <section className="ocean-feature-band rounded-3xl p-6 sm:p-7">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="default">Examen continuo · 80 minutos</Badge>
-            <span className="text-xs font-medium text-ink-muted">
-              Las respuestas se muestran al finalizar
-            </span>
-          </div>
-
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">{labelEs}</h1>
-          <p lang="en" className="mt-1 text-sm font-medium text-brand">
-            {day.title}
+        <section className="ocean-feature-band rounded-3xl p-7 sm:p-8">
+          <p className="text-xs font-semibold text-brand">
+            Examen continuo · 80 minutos · Respuestas al finalizar
           </p>
 
-          <div className="mt-5 grid gap-3 sm:grid-cols-5">
-            {ITEP_SKILLS_META.map((sk, idx) => {
-              const Icon = sk.Icon;
-              return (
-                <div key={sk.skill} className="rounded-2xl bg-card/85 p-3.5 text-xs">
-                  <div className="flex items-center gap-1.5 font-semibold text-brand">
-                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>
-                      {idx + 1}. {sk.label}
-                    </span>
-                  </div>
-                  <p className="mt-1.5 font-mono text-sm font-bold tabular-nums text-ink">
-                    {sk.officialMinutes}:00 min
-                  </p>
-                </div>
-              );
-            })}
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">{labelEs}</h1>
+
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
+            {ITEP_SKILLS_META.map((sk, idx) => (
+              <div key={sk.skill} className="rounded-2xl bg-card/85 p-3.5 text-xs">
+                <p className="font-medium text-ink-muted">
+                  {idx + 1}. {sk.label}
+                </p>
+                <p className="mt-1 font-mono text-sm font-bold tabular-nums text-ink">
+                  {sk.officialMinutes}:00
+                </p>
+              </div>
+            ))}
           </div>
 
-          <ul className="mt-5 list-disc space-y-1.5 pl-5 text-xs sm:text-sm leading-relaxed text-ink-muted">
-            <li>El tiempo de cada sección corre de manera continua y avanza automáticamente.</li>
-            <li>
-              En <strong className="text-ink">Listening</strong> cada audio se reproduce una sola
-              vez, igual que en el examen real.
-            </li>
-            <li>
-              En <strong className="text-ink">Writing</strong> el corrector ortográfico permanece
-              desactivado.
-            </li>
-            <li>
-              Al terminar <strong className="text-ink">Speaking</strong> verás tu puntaje estimado
-              (0.0–6.0) y podrás revisar todas las respuestas y explicaciones.
-            </li>
+          <ul className="mt-6 list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-ink-muted sm:text-sm">
+            <li>El tiempo avanza de corrido por cada sección, igual que en el examen real.</li>
+            <li>En Listening cada audio se reproduce una sola vez.</li>
+            <li>En Writing el corrector ortográfico permanece desactivado.</li>
+            <li>Al terminar podrás ver tu puntaje estimado (0.0–6.0) y todas las explicaciones.</li>
           </ul>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-7 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => setSessionPhase("in_progress")}
-              className="ocean-primary-btn inline-flex min-h-12 items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold"
+              className="ocean-primary-btn inline-flex min-h-12 items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
             >
               <Play className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Comenzar simulacro (80:00)</span>
@@ -254,9 +222,9 @@ function MockExamRunnerSession({
 
             <a
               href={`#/day/${day.dayNumber}`}
-              className="inline-flex min-h-12 items-center rounded-xl border border-line bg-card px-4 py-3 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
+              className="inline-flex min-h-12 items-center rounded-full px-4 py-3 text-xs font-semibold text-ink-muted transition-colors hover:text-brand"
             >
-              Estudiar Día {day.dayNumber} a tu ritmo
+              Practicar Día {day.dayNumber} a tu ritmo
             </a>
           </div>
         </section>
@@ -270,8 +238,7 @@ function MockExamRunnerSession({
 
     return (
       <div className="space-y-6">
-        {/* Barra fija de control del examen continuo */}
-        <section className="ocean-header-glass sticky top-16 z-20 rounded-2xl border border-brand/35 p-4 shadow-md">
+        <section className="ocean-header-glass sticky top-16 z-20 rounded-2xl border border-brand/25 p-4 shadow-md">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
@@ -285,7 +252,7 @@ function MockExamRunnerSession({
                   <span
                     key={sk.skill}
                     className={cn(
-                      "rounded-lg px-2.5 py-0.5 text-[11px] font-semibold",
+                      "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
                       idx === sectionIndex
                         ? "bg-brand text-on-brand"
                         : idx < sectionIndex
@@ -314,7 +281,7 @@ function MockExamRunnerSession({
               <button
                 type="button"
                 onClick={handleAdvanceSection}
-                className="ocean-primary-btn inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
+                className="ocean-primary-btn inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold"
               >
                 <span>
                   {nextSkillMeta ? `Avanzar a ${nextSkillMeta.label}` : "Finalizar y calificar"}
@@ -325,7 +292,6 @@ function MockExamRunnerSession({
           </div>
         </section>
 
-        {/* Sección activa sin revelar respuestas */}
         {currentSkill === "grammar" ? (
           <GrammarRunner
             section={day.sections.grammar}
@@ -384,53 +350,48 @@ function MockExamRunnerSession({
     );
   }
 
-  // Fase 3: Reporte Oficial 0.0–6.0 + Revisión Detallada Post-Examen
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <a
           href="#/mocks"
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
+          className="inline-flex min-h-9 items-center gap-1.5 text-xs font-medium text-ink-muted transition-colors hover:text-brand"
         >
-          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Volver a Simulacros</span>
         </a>
         <a
           href={`#/day/${day.dayNumber}`}
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
+          className="inline-flex min-h-9 items-center gap-1.5 text-xs font-semibold text-brand hover:text-brand-hover"
         >
           <span>Ir al Día {day.dayNumber}</span>
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </a>
       </div>
 
       {completedAttempt ? (
-        <section className="ocean-feature-band rounded-3xl p-6 sm:p-7">
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line/70 pb-5">
+        <section className="ocean-feature-band rounded-3xl p-6 sm:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line/65 pb-5">
             <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="default">Reporte Estimado iTEP Academic-Plus</Badge>
-                <span className="text-xs font-medium text-ink-muted tabular-nums">
-                  · Tiempo: {formatSecondsMmSs(completedAttempt.totalElapsedSeconds)}
-                </span>
-              </div>
-              <h1 className="mt-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+              <p className="text-xs font-semibold text-brand tabular-nums">
+                Reporte Estimado iTEP · Tiempo:{" "}
+                {formatSecondsMmSs(completedAttempt.totalElapsedSeconds)}
+              </p>
+              <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
                 Puntaje estimado: {completedAttempt.estimatedItepScore.toFixed(1)} / 6.0
               </h1>
               <p className="mt-1.5 text-sm text-ink-muted">
                 {completedAttempt.estimatedItepScore >= 3.5
-                  ? "¡Superaste el umbral de nivel B2 (3.5)! Revisa las respuestas debajo para afianzar el rango seguro 3.8–4.4."
-                  : `Nivel estimado actual: ${completedAttempt.estimatedCefr}. Revisa tus respuestas debajo para identificar dónde subir tu puntaje.`}
+                  ? "¡Superaste la meta de nivel B2 (3.5)! Revisa las explicaciones abajo para afianzar tu puntaje."
+                  : `Nivel estimado actual: ${completedAttempt.estimatedCefr}. Revisa tus respuestas abajo para detectar dónde mejorar.`}
               </p>
             </div>
 
-            <div className="flex items-center gap-3 rounded-2xl border border-line/80 bg-card px-5 py-3.5 shadow-xs">
-              <Award className="h-7 w-7 text-brand" aria-hidden="true" />
+            <div className="flex items-center gap-3 rounded-2xl bg-card px-5 py-3.5 shadow-xs">
+              <Award className="h-6 w-6 text-brand" aria-hidden="true" />
               <div>
-                <span className="block text-[11px] font-semibold uppercase text-ink-muted">
-                  Nivel estimado
-                </span>
-                <span className="text-xl font-bold text-ink">
+                <span className="block text-[11px] text-ink-muted">Nivel estimado</span>
+                <span className="text-lg font-bold text-ink">
                   {completedAttempt.estimatedCefr}{" "}
                   {completedAttempt.estimatedItepScore >= 3.5 ? "(Meta B2)" : ""}
                 </span>
@@ -441,21 +402,17 @@ function MockExamRunnerSession({
           <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {ITEP_SKILLS_META.map((sk) => {
               const score = completedAttempt.sectionScores[sk.skill];
-              const Icon = sk.Icon;
               return (
                 <div key={sk.skill} className="rounded-2xl bg-card/85 p-3.5">
                   <div className="flex items-center justify-between text-xs font-semibold text-ink">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Icon className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-                      <span>{sk.label}</span>
-                    </span>
+                    <span>{sk.label}</span>
                     <span className="font-mono tabular-nums">{score.toFixed(1)}</span>
                   </div>
                   <progress
                     value={score}
                     max={6}
                     aria-label={`Puntaje en ${sk.label}`}
-                    className="mt-2 h-2 w-full"
+                    className="mt-2 h-1.5 w-full"
                   />
                 </div>
               );
@@ -464,24 +421,19 @@ function MockExamRunnerSession({
         </section>
       ) : null}
 
-      {/* Revisión detallada post-examen */}
-      <section className="space-y-4">
-        <div className="ocean-card rounded-2xl p-5">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-brand" aria-hidden="true" />
-            <h2 className="text-base font-bold text-ink">
-              Revisión de respuestas, explicaciones y transcripciones
-            </h2>
-          </div>
+      <section className="space-y-5">
+        <div>
+          <h2 className="text-base font-bold text-ink">
+            Revisión de respuestas, explicaciones y transcripciones
+          </h2>
 
           <div
             role="tablist"
             aria-label="Secciones de revisión post-examen"
-            className="mt-4 flex overflow-x-auto border-b border-line/80"
+            className="mt-3 flex overflow-x-auto border-b border-line/70"
           >
             {ITEP_SKILLS_META.map((sk) => {
               const selected = reviewSkill === sk.skill;
-              const Icon = sk.Icon;
               return (
                 <button
                   key={sk.skill}
@@ -491,10 +443,12 @@ function MockExamRunnerSession({
                   aria-selected={selected}
                   tabIndex={selected ? 0 : -1}
                   onClick={() => setReviewSkill(sk.skill)}
-                  className="inline-flex min-h-11 shrink-0 items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold text-ink transition-colors hover:bg-muted/55"
+                  className={cn(
+                    "inline-flex min-h-11 shrink-0 items-center px-4 py-2 text-sm font-medium transition-colors",
+                    selected ? "font-semibold text-brand" : "text-ink-muted hover:text-ink",
+                  )}
                 >
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{sk.label}</span>
+                  {sk.label}
                 </button>
               );
             })}
@@ -568,104 +522,89 @@ export function MockExamPage({ activeMockExamId, onOpenSettings }: MockExamPageP
   }
 
   return (
-    <div className="space-y-6">
-      <section className="ocean-card rounded-3xl p-6">
-        <p className="text-xs font-semibold uppercase tracking-wider text-brand">
+    <div className="mx-auto max-w-5xl space-y-10">
+      <header className="max-w-2xl">
+        <p className="text-xs font-semibold uppercase tracking-widest text-brand">
           Escala 0.0 – 6.0 · Meta B2 desde 3.5
         </p>
-        <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-          Simulacros oficiales de 80 minutos
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+          Simulacros de 80 minutos
         </h1>
-        <p className="mt-2 max-w-[68ch] text-sm leading-relaxed text-ink-muted">
+        <p className="mt-2 text-sm leading-relaxed text-ink-muted">
           Practica las 5 secciones de corrido con los mismos tiempos del examen real: audio de una
-          sola escucha y redacción sin autocorrector.
+          sola escucha y escritura sin autocorrector.
         </p>
+      </header>
 
-        <div className="mt-6 grid gap-5 lg:grid-cols-2">
-          {OFFICIAL_MOCK_SPECS.map((spec) => {
-            const specDay = days.find((d) => d.dayNumber === spec.dayNumber);
-            const attemptsForMock = progress.mockAttempts.filter((a) => a.mockExamId === spec.id);
-            const bestScore =
-              attemptsForMock.length > 0
-                ? Math.max(...attemptsForMock.map((a) => a.estimatedItepScore))
-                : null;
+      <div className="grid gap-5 lg:grid-cols-2">
+        {OFFICIAL_MOCK_SPECS.map((spec) => {
+          const attemptsForMock = progress.mockAttempts.filter((a) => a.mockExamId === spec.id);
+          const bestScore =
+            attemptsForMock.length > 0
+              ? Math.max(...attemptsForMock.map((a) => a.estimatedItepScore))
+              : null;
 
-            return (
-              <article
-                key={spec.id}
-                className="flex flex-col justify-between rounded-2xl border border-line/80 bg-muted/30 p-5"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Badge variant="default">Día {spec.dayNumber} · 80 min</Badge>
-                    {bestScore !== null ? (
-                      <Badge
-                        variant={bestScore >= 3.5 ? "success" : "warning"}
-                        className="tabular-nums"
-                      >
-                        Mejor puntaje: {bestScore.toFixed(1)} / 6.0
-                      </Badge>
-                    ) : (
-                      <Badge variant="neutral">Pendiente</Badge>
-                    )}
-                  </div>
-
-                  <h2 className="mt-3 text-lg font-bold text-ink">{spec.labelEs}</h2>
-                  {specDay ? (
-                    <p lang="en" className="mt-0.5 text-xs font-medium text-brand">
-                      {specDay.title}
-                    </p>
-                  ) : null}
-                  <p className="mt-2 text-xs leading-relaxed text-ink-muted">
-                    {spec.descriptionEs}
-                  </p>
-
-                  <div className="mt-4 flex flex-wrap gap-1.5 text-[11px] font-medium text-ink-muted tabular-nums">
-                    <span className="rounded-lg bg-card px-2.5 py-1">Grammar 10m</span>
-                    <span className="rounded-lg bg-card px-2.5 py-1">Listening 20m</span>
-                    <span className="rounded-lg bg-card px-2.5 py-1">Reading 20m</span>
-                    <span className="rounded-lg bg-card px-2.5 py-1">Writing 25m</span>
-                    <span className="rounded-lg bg-card px-2.5 py-1">Speaking 5m</span>
-                  </div>
+          return (
+            <article
+              key={spec.id}
+              className="ocean-card flex flex-col justify-between rounded-3xl p-6 sm:p-7"
+            >
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-brand">
+                    Día {spec.dayNumber} · 80 min
+                  </span>
+                  {bestScore !== null ? (
+                    <Badge
+                      variant={bestScore >= 3.5 ? "success" : "warning"}
+                      className="tabular-nums"
+                    >
+                      Mejor puntaje: {bestScore.toFixed(1)} / 6.0
+                    </Badge>
+                  ) : (
+                    <Badge variant="neutral">Pendiente</Badge>
+                  )}
                 </div>
 
-                <div className="mt-5 flex flex-wrap items-center gap-2.5 border-t border-line/70 pt-4">
-                  <a
-                    href={`#/mock/${spec.id}`}
-                    className="ocean-primary-btn inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold"
-                  >
-                    <Timer className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Iniciar Simulacro (80 min)</span>
-                  </a>
-                  <a
-                    href={`#/day/${spec.dayNumber}`}
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-card px-4 py-2.5 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
-                  >
-                    Ver Día {spec.dayNumber}
-                  </a>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
+                <h2 className="mt-3 text-lg font-bold text-ink">{spec.labelEs}</h2>
+                <p className="mt-2 text-xs leading-relaxed text-ink-muted">{spec.descriptionEs}</p>
 
-      {/* Historial de simulacros guardados */}
-      <section className="ocean-card rounded-3xl p-6">
-        <div className="flex items-center gap-2">
-          <Clock className="h-5 w-5 text-brand" aria-hidden="true" />
-          <h2 className="text-base font-bold text-ink">
-            Historial de simulacros ({progress.mockAttempts.length})
-          </h2>
-        </div>
+                <p className="mt-4 text-[11px] font-medium text-ink-muted tabular-nums">
+                  Grammar 10m · Listening 20m · Reading 20m · Writing 25m · Speaking 5m
+                </p>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3 pt-2">
+                <a
+                  href={`#/mock/${spec.id}`}
+                  className="ocean-primary-btn inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold"
+                >
+                  <Timer className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Iniciar Simulacro (80 min)</span>
+                </a>
+                <a
+                  href={`#/day/${spec.dayNumber}`}
+                  className="inline-flex min-h-11 items-center rounded-full px-3.5 py-2.5 text-xs font-medium text-ink-muted transition-colors hover:text-brand"
+                >
+                  Ver Día {spec.dayNumber}
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <section className="space-y-4">
+        <h2 className="text-base font-bold text-ink">
+          Historial de simulacros ({progress.mockAttempts.length})
+        </h2>
 
         {progress.mockAttempts.length === 0 ? (
-          <p className="mt-3 text-xs text-ink-muted">
-            Todavía no has completado ningún simulacro. Aquí aparecerán tus resultados y puntajes
-            por sección.
+          <p className="text-xs text-ink-muted">
+            Todavía no has completado ningún simulacro. Aquí aparecerán tus resultados.
           </p>
         ) : (
-          <div className="mt-4 space-y-3">
+          <div className="ocean-card overflow-hidden rounded-3xl divide-y divide-line/60">
             {[...progress.mockAttempts].reverse().map((attempt) => {
               const spec = OFFICIAL_MOCK_SPECS.find((s) => s.id === attempt.mockExamId);
               const formattedDate = new Date(attempt.completedAtIso).toLocaleString("es-ES", {
@@ -676,11 +615,11 @@ export function MockExamPage({ activeMockExamId, onOpenSettings }: MockExamPageP
               return (
                 <div
                   key={`${attempt.mockExamId}-${attempt.completedAtIso}`}
-                  className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line/80 bg-muted/35 p-4"
+                  className="flex flex-wrap items-center justify-between gap-4 px-6 py-4"
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-bold text-ink">
+                      <span className="text-sm font-semibold text-ink">
                         {spec?.labelEs ?? attempt.mockExamId}
                       </span>
                       <Badge
@@ -690,29 +629,19 @@ export function MockExamPage({ activeMockExamId, onOpenSettings }: MockExamPageP
                         {attempt.estimatedItepScore.toFixed(1)} / 6.0 · {attempt.estimatedCefr}
                       </Badge>
                     </div>
-                    <p className="mt-1 text-xs text-ink-muted tabular-nums">
+                    <p className="mt-0.5 text-xs text-ink-muted tabular-nums">
                       {formattedDate} · {formatSecondsMmSs(attempt.totalElapsedSeconds)}
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-1.5 text-xs font-mono font-semibold tabular-nums">
-                    <span className="rounded-lg bg-card px-2.5 py-1">
-                      G: {attempt.sectionScores.grammar.toFixed(1)}
-                    </span>
-                    <span className="rounded-lg bg-card px-2.5 py-1">
-                      L: {attempt.sectionScores.listening.toFixed(1)}
-                    </span>
-                    <span className="rounded-lg bg-card px-2.5 py-1">
-                      R: {attempt.sectionScores.reading.toFixed(1)}
-                    </span>
-                    <span className="rounded-lg bg-card px-2.5 py-1">
-                      W: {attempt.sectionScores.writing.toFixed(1)}
-                    </span>
-                    <span className="rounded-lg bg-card px-2.5 py-1">
-                      S: {attempt.sectionScores.speaking.toFixed(1)}
-                    </span>
+                  <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-ink-muted tabular-nums">
+                    <span>G {attempt.sectionScores.grammar.toFixed(1)}</span>
+                    <span>L {attempt.sectionScores.listening.toFixed(1)}</span>
+                    <span>R {attempt.sectionScores.reading.toFixed(1)}</span>
+                    <span>W {attempt.sectionScores.writing.toFixed(1)}</span>
+                    <span>S {attempt.sectionScores.speaking.toFixed(1)}</span>
                     {attempt.estimatedItepScore >= 3.5 ? (
-                      <CheckCircle2 className="ml-1 h-4 w-4 text-ok-fg" aria-hidden="true" />
+                      <CheckCircle2 className="h-4 w-4 text-ok-fg" aria-hidden="true" />
                     ) : null}
                   </div>
                 </div>

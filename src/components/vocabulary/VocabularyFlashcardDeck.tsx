@@ -1,6 +1,5 @@
-import { CheckCircle2, Eye, Flame, Plus, RotateCcw, Sparkles, Zap } from "lucide-react";
+import { CheckCircle2, Eye, Flame, Plus, RotateCcw, Zap } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Badge } from "@/components/ui/badge.tsx";
 import { StatusBadge } from "@/components/ui/status-control.tsx";
 import { VocabularyAudioButton } from "@/components/vocabulary/VocabularyAudioButton.tsx";
 import { useProgress } from "@/context/progress-context.tsx";
@@ -279,7 +278,7 @@ export function VocabularyFlashcardDeck({
 
   return (
     <div className="space-y-4">
-      <div className="ocean-card flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1">
         <div className="flex items-center gap-3">
           <span className="text-xs font-semibold tabular-nums text-ink">
             Tarjeta {currentIndex + 1} de {sessionQueueIds.length}
@@ -288,53 +287,38 @@ export function VocabularyFlashcardDeck({
             value={currentIndex + 1}
             max={sessionQueueIds.length}
             aria-label="Avance de la tanda actual de tarjetas"
-            className="h-2 w-28 overflow-hidden rounded-full sm:w-44"
+            className="h-1.5 w-28 overflow-hidden rounded-full sm:w-40"
           />
         </div>
 
-        <span className="text-[11px] font-medium text-ink-muted">
-          Atajos:{" "}
-          <kbd className="rounded border border-line bg-canvas px-1.5 py-0.5 font-mono text-ink">
-            Espacio
-          </kbd>{" "}
-          revelar ·{" "}
-          <kbd className="rounded border border-line bg-canvas px-1.5 py-0.5 font-mono text-ink">
-            1–4
-          </kbd>{" "}
+        <span className="text-[11px] text-ink-muted">
+          Atajos: <kbd className="rounded bg-muted px-1.5 py-0.5 font-mono text-ink">Espacio</kbd>{" "}
+          ver · <kbd className="rounded bg-muted px-1.5 py-0.5 font-mono text-ink">1–4</kbd>{" "}
           calificar
         </span>
       </div>
 
       <article
         aria-labelledby={`flashcard-term-${activeItem.id}`}
-        className="ocean-card p-6 sm:p-8"
+        className="ocean-card rounded-3xl p-6 sm:p-8"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/80 pb-4">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Badge variant="default">{activeItem.cefrLevel}</Badge>
-            <Badge variant="neutral">{PART_OF_SPEECH_LABELS_ES[activeItem.partOfSpeech]}</Badge>
-            {activeItem.source === "custom" ? (
-              <Badge variant="default">
-                <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
-                <span>Mi palabra</span>
-              </Badge>
-            ) : null}
-            {activeItem.linkedDayNumbers.map((dayNum) => (
-              <Badge key={dayNum} variant="neutral" className="tabular-nums">
-                Día {dayNum}
-              </Badge>
-            ))}
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 text-xs text-ink-muted">
+          <span>
+            <strong className="font-semibold text-brand">{activeItem.cefrLevel}</strong> ·{" "}
+            {PART_OF_SPEECH_LABELS_ES[activeItem.partOfSpeech]}
+            {activeItem.source === "custom" ? " · Mi palabra" : ""}
+            {activeItem.linkedDayNumbers.length > 0
+              ? ` · Día ${activeItem.linkedDayNumbers.join(", ")}`
+              : ""}
+          </span>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-medium tabular-nums text-ink-muted">
-              {formatDueRelativeEs(currentRecord)}
-            </span>
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] tabular-nums">{formatDueRelativeEs(currentRecord)}</span>
             <StatusBadge status={currentStatus} />
           </div>
         </div>
 
-        <div className="mt-6 space-y-4">
+        <div className="mt-2 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <h3
@@ -357,8 +341,8 @@ export function VocabularyFlashcardDeck({
           </div>
 
           {!isRevealed ? (
-            <div className="rounded-2xl border border-line bg-canvas/75 p-4">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+            <div className="rounded-2xl bg-muted/50 p-4">
+              <span className="text-[11px] font-medium text-ink-muted">
                 Completa mentalmente en contexto
               </span>
               <p lang="en" className="mt-1.5 max-w-[65ch] text-sm leading-relaxed text-ink">
@@ -369,29 +353,25 @@ export function VocabularyFlashcardDeck({
         </div>
 
         {!isRevealed ? (
-          <div className="mt-6 border-t border-line/80 pt-5">
+          <div className="mt-6 pt-2">
             <button
               type="button"
               onClick={() => setIsRevealed(true)}
-              className="ocean-primary-btn min-h-12 w-full px-5 py-3 text-sm"
+              className="ocean-primary-btn inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold"
             >
               <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Mostrar significado y ejemplo</span>
             </button>
           </div>
         ) : (
-          <div className="mt-6 space-y-4 border-t border-line/80 pt-5">
-            <div className="rounded-2xl border border-brand/20 bg-brand-soft/45 p-4 text-ink">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-brand">
-                Significado en español
-              </span>
-              <p className="mt-1 text-sm font-semibold leading-relaxed">{activeItem.meaningEs}</p>
+          <div className="mt-6 space-y-4 border-t border-line/60 pt-5">
+            <div className="rounded-2xl bg-brand-soft/50 p-4 text-ink">
+              <span className="text-[11px] font-semibold text-brand">Significado en español</span>
+              <p className="mt-1 text-sm font-medium leading-relaxed">{activeItem.meaningEs}</p>
             </div>
 
-            <div className="rounded-2xl border border-line bg-canvas/75 p-4">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
-                Ejemplo en contexto
-              </span>
+            <div className="rounded-2xl bg-muted/50 p-4">
+              <span className="text-[11px] font-medium text-ink-muted">Ejemplo en contexto</span>
               <p
                 lang="en"
                 className="mt-1.5 max-w-[65ch] text-sm font-medium leading-relaxed text-ink"
@@ -407,15 +387,13 @@ export function VocabularyFlashcardDeck({
 
             {activeItem.collocations.length > 0 ? (
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
-                  Combinaciones útiles
-                </span>
+                <span className="text-[11px] font-medium text-ink-muted">Frases útiles</span>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {activeItem.collocations.map((colloc) => (
                     <span
                       key={colloc}
                       lang="en"
-                      className="rounded-lg border border-line bg-card px-2.5 py-1 text-xs font-semibold text-ink"
+                      className="rounded-full bg-muted/75 px-3 py-1 text-xs font-medium text-ink"
                     >
                       {colloc}
                     </span>
@@ -425,15 +403,15 @@ export function VocabularyFlashcardDeck({
             ) : null}
 
             {activeItem.b1SynonymOrTrap ? (
-              <div className="rounded-2xl border border-warn-border/40 bg-warn-bg px-4 py-3 text-xs leading-relaxed text-warn-fg">
+              <div className="rounded-2xl bg-warn-bg px-4 py-3 text-xs leading-relaxed text-warn-fg">
                 <strong className="font-semibold">Nota B2: </strong>
                 {activeItem.b1SynonymOrTrap}
               </div>
             ) : null}
 
-            <div className="border-t border-line/80 pt-4">
+            <div className="border-t border-line/60 pt-4">
               <p className="text-xs font-semibold text-ink">¿Qué tan bien la recordaste?</p>
-              <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {SRS_RATING_OPTIONS.map((opt) => {
                   const Icon = opt.Icon;
                   const nextIntervalLabel = formatIntervalPreviewEs(opt.rating, currentRecord);
@@ -443,7 +421,7 @@ export function VocabularyFlashcardDeck({
                       type="button"
                       onClick={() => handleRateCard(opt.rating)}
                       className={cn(
-                        "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl border px-3 py-2 text-center transition-colors",
+                        "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl border px-3 py-2 text-center transition-colors",
                         opt.buttonClassName,
                       )}
                     >
@@ -452,7 +430,7 @@ export function VocabularyFlashcardDeck({
                         <span>{opt.labelEs}</span>
                       </span>
                       <span className="text-[11px] font-medium tabular-nums">
-                        {nextIntervalLabel} · {opt.helperEs}
+                        {nextIntervalLabel}
                       </span>
                     </button>
                   );

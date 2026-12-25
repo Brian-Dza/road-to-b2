@@ -81,13 +81,13 @@ export function VocabularyAudioButton({
             : `Escuchar pronunciación y ejemplo de ${term}`
         }
         className={cn(
-          "inline-flex items-center justify-center gap-1.5 rounded-xl border font-semibold transition-colors",
-          compact ? "min-h-9 px-3 py-1 text-[11px]" : "min-h-10 px-3.5 py-1.5 text-xs",
+          "inline-flex items-center justify-center gap-1.5 rounded-full font-semibold transition-colors",
+          compact ? "min-h-8 px-3 py-1 text-[11px]" : "min-h-10 px-4 py-1.5 text-xs",
           hasError
-            ? "border-err-border/45 bg-err-bg text-err-fg"
+            ? "bg-err-bg text-err-fg"
             : isPlaying
-              ? "border-brand/45 bg-brand-soft/80 text-brand"
-              : "border-line bg-card text-ink hover:border-brand/45 hover:bg-brand-soft/45",
+              ? "bg-brand text-on-brand"
+              : "bg-brand-soft/80 text-brand hover:bg-brand-soft",
         )}
       >
         {isPlaying ? (
