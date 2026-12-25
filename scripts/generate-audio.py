@@ -37,6 +37,16 @@ AUDIO_OUT_DIR = ROOT_DIR / "public" / "audio"
 MANIFEST_PATH = ROOT_DIR / "src" / "data" / "generated" / "audio-manifest.json"
 EXPORT_SCRIPT = ROOT_DIR / "scripts" / "export-audio-tracks.ts"
 TRACK_ID_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+ALLOWED_VOICES = frozenset(
+    {
+        "en-US-AndrewMultilingualNeural",
+        "en-US-AvaMultilingualNeural",
+        "en-US-GuyNeural",
+        "en-US-JennyNeural",
+        "en-GB-RyanNeural",
+        "en-GB-SoniaNeural",
+    }
+)
 
 FFMPEG_BIN = shutil.which("ffmpeg") or "/usr/bin/ffmpeg"
 FFPROBE_BIN = shutil.which("ffprobe") or "/usr/bin/ffprobe"
@@ -237,7 +247,7 @@ async def build_track_mp3(
             segment_wavs.append(silence_wav)
 
         concat_list = tmp_dir / "concat.txt"
-        concat_lines = [f"file '{wav.as_posix()}'" for wav in segment_wavs]
+        concat_lines = [f"file '{wav.name}'" for wav in segment_wavs]
         concat_list.write_text("\n".join(concat_lines) + "\n", encoding="utf-8")
 
         staged_mp3 = tmp_dir / f"{spec['trackId']}.mp3"
@@ -249,10 +259,8 @@ async def build_track_mp3(
                 "error",
                 "-f",
                 "concat",
-                "-safe",
-                "0",
                 "-i",
-                str(concat_list),
+                concat_list.name,
                 "-ar",
                 "24000",
                 "-ac",
@@ -261,8 +269,9 @@ async def build_track_mp3(
                 "libmp3lame",
                 "-b:a",
                 "64k",
-                str(staged_mp3),
+                staged_mp3.name,
             ],
+            cwd=str(tmp_dir),
             check=True,
         )
 
@@ -278,7 +287,8 @@ async def run_pipeline(
     manifest_path: Path,
     force: bool = False,
 ) -> None:
-    audio_out_dir.mkdir(parents=True, exist_ok=True)
+    resolved_audio_dir = audio_out_dir.resolve()
+    resolved_audio_dir.mkdir(parents=True, exist_ok=True)
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
 
     existing_manifest = load_existing_manifest(manifest_path)
@@ -305,8 +315,14 @@ async def run_pipeline(
         audio_url = str(spec["audioUrl"])
         if audio_url != f"/audio/{track_id}.mp3":
             raise ValueError(f"Mismatched audioUrl {audio_url!r} for trackId {track_id!r}")
+        for turn in spec.get("turns", []):
+            voice = str(turn.get("voice", ""))
+            if voice not in ALLOWED_VOICES:
+                raise ValueError(f"Unrecognized or disallowed voice {voice!r} in track {track_id!r}")
         expected_sha = compute_audio_spec_sha256(spec)
-        mp3_path = audio_out_dir / f"{track_id}.mp3"
+        mp3_path = (resolved_audio_dir / f"{track_id}.mp3").resolve()
+        if not mp3_path.is_relative_to(resolved_audio_dir):
+            raise ValueError(f"Path traversal rejected for trackId: {track_id!r}")
         cached_entry = existing_manifest.get(track_id)
 
         is_up_to_date = (

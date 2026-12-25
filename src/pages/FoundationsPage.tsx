@@ -225,28 +225,26 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
   return (
     <div className="space-y-6">
       {/* Encabezado de Cimientos A1–B1 */}
-      <section className="rounded-2xl border border-line bg-card p-6 shadow-xs">
+      <section className="ocean-card rounded-3xl p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="max-w-[70ch]">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="default">Módulo Secundario Independiente</Badge>
-              <Badge variant="neutral">Niveles MCER A1 · A2 · B1</Badge>
-            </div>
-            <h1 className="mt-3 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-              Cimientos Estructurales y Diagnóstico Calibrado
+          <div className="max-w-[68ch]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-brand">
+              Nivelación A1 · A2 · B1
+            </p>
+            <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+              Cimientos de inglés
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-              Detecta con precisión quirúrgica cualquier laguna gramatical previa al nivel B2
-              mediante 30 reactivos calibrados y sella únicamente los módulos recomendados sin
-              contaminar tu entrenamiento diario iTEP.
+              Haz un diagnóstico rápido de 30 preguntas para ver qué temas base te conviene reforzar
+              y repasa solo las cápsulas recomendadas.
             </p>
           </div>
 
           <a
             href="#/dashboard"
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong bg-muted px-4 py-2 text-xs font-semibold text-ink hover:bg-canvas"
+            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-line bg-card px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
           >
-            <span>Volver al Roadmap 15 Días B2</span>
+            <span>Volver al plan</span>
             <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           </a>
         </div>
@@ -256,7 +254,7 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
           role="tablist"
           aria-label="Secciones de Cimientos A1 a B1"
           onKeyDown={handleTabKeyDown}
-          className="mt-6 flex overflow-x-auto border-b border-line"
+          className="mt-6 flex overflow-x-auto border-b border-line/80"
         >
           <button
             id={diagTabId}
@@ -265,10 +263,10 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
             aria-selected={activeTab === "diagnostic"}
             tabIndex={activeTab === "diagnostic" ? 0 : -1}
             onClick={() => setActiveTab("diagnostic")}
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-muted/60"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-muted/55"
           >
             <ClipboardCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Test Diagnóstico (30 reactivos)</span>
+            <span>Diagnóstico (30 preguntas)</span>
           </button>
 
           <button
@@ -278,10 +276,10 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
             aria-selected={activeTab === "capsules"}
             tabIndex={activeTab === "capsules" ? 0 : -1}
             onClick={() => setActiveTab("capsules")}
-            className="inline-flex min-h-11 shrink-0 items-center gap-2 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-muted/60"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-muted/55"
           >
             <Layers className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>6 Cápsulas de Remediación A1–B1</span>
+            <span>Cápsulas de repaso (6)</span>
             {recommendedSet.size > 0 ? (
               <Badge variant="warning" className="tabular-nums">
                 {recommendedSet.size} sugeridas
@@ -291,20 +289,17 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
         </div>
       </section>
 
-      {/* PANEL 1: TEST DIAGNÓSTICO CALIBRADO */}
+      {/* PANEL 1: TEST DIAGNÓSTICO */}
       <div role="tabpanel" aria-labelledby={diagTabId} hidden={activeTab !== "diagnostic"}>
         {diagnosticTest ? (
           <div className="space-y-6">
             {/* Resultado Diagnóstico Persistido */}
             {savedAttempt ? (
-              <div
-                ref={resultsCardRef}
-                className="rounded-2xl border border-info-border/60 bg-card p-5 shadow-xs"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+              <div ref={resultsCardRef} className="ocean-feature-band rounded-3xl p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/70 pb-3.5">
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="h-5 w-5 text-brand" aria-hidden="true" />
-                    <h2 className="text-base font-bold text-ink">Resultado Diagnóstico Guardado</h2>
+                    <h2 className="text-base font-bold text-ink">Resultado de tu diagnóstico</h2>
                   </div>
                   <Badge
                     variant={
@@ -314,7 +309,7 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                     }
                     className="tabular-nums"
                   >
-                    Puntaje: {savedAttempt.scorePercent}% (Umbral base:{" "}
+                    Puntaje: {savedAttempt.scorePercent}% (meta:{" "}
                     {diagnosticTest.passingThresholdPercent}%)
                   </Badge>
                 </div>
@@ -324,9 +319,9 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                     const info = savedAttempt.levelBreakdown[lvl];
                     const pct = Math.round((info.correct / info.total) * 100);
                     return (
-                      <div key={lvl} className="rounded-xl border border-line bg-muted/60 p-3.5">
-                        <div className="flex items-center justify-between text-xs font-bold">
-                          <span>Nivel MCER {lvl}</span>
+                      <div key={lvl} className="rounded-2xl bg-card/85 p-3.5">
+                        <div className="flex items-center justify-between text-xs font-semibold">
+                          <span>Nivel {lvl}</span>
                           <span className="tabular-nums">
                             {info.correct} / {info.total} ({pct}%)
                           </span>
@@ -335,7 +330,7 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                           value={info.correct}
                           max={info.total}
                           aria-label={`Precisión diagnóstica nivel ${lvl}`}
-                          className="mt-2 h-2 w-full overflow-hidden rounded-full"
+                          className="mt-2 h-2 w-full"
                         />
                       </div>
                     );
@@ -343,11 +338,11 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                 </div>
 
                 <div className="mt-4">
-                  <h3 className="text-xs font-bold uppercase tracking-wide text-ink">
-                    Cápsulas de remediación recomendadas según tus respuestas:
+                  <h3 className="text-xs font-semibold text-ink">
+                    Cápsulas recomendadas según tus respuestas:
                   </h3>
                   {savedAttempt.recommendedModuleIds.length > 0 ? (
-                    <div className="mt-2 grid gap-2.5 sm:grid-cols-2">
+                    <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
                       {savedAttempt.recommendedModuleIds.map((modId) => {
                         const mod = moduleTitleById.get(modId);
                         if (!mod) {
@@ -358,7 +353,7 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                             key={mod.id}
                             type="button"
                             onClick={() => handleOpenCapsule(mod.id)}
-                            className="flex items-center justify-between gap-2 rounded-xl border border-warn-border/60 bg-warn-bg px-3.5 py-2.5 text-left text-xs text-warn-fg transition-colors hover:bg-card hover:text-ink"
+                            className="flex items-center justify-between gap-2 rounded-xl border border-warn-border/45 bg-warn-bg px-4 py-2.5 text-left text-xs text-warn-fg transition-colors hover:bg-card hover:text-ink"
                           >
                             <div>
                               <span className="font-bold">{mod.cefrLevel} · </span>
@@ -372,9 +367,9 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                       })}
                     </div>
                   ) : (
-                    <p className="mt-2 rounded-xl border border-ok-border/50 bg-ok-bg px-3.5 py-2.5 text-xs font-semibold text-ok-fg">
-                      ¡Excelente control estructural en las preguntas evaluadas! Puedes avanzar
-                      directamente al Roadmap B2 o explorar cualquier cápsula por cuenta propia.
+                    <p className="mt-2 rounded-xl border border-ok-border/40 bg-ok-bg px-4 py-2.5 text-xs font-medium text-ok-fg">
+                      ¡Excelente base! Puedes continuar directamente con el plan B2 o abrir
+                      cualquier cápsula cuando lo desees.
                     </p>
                   )}
                 </div>
@@ -382,7 +377,7 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
             ) : null}
 
             {/* Barra de control y filtro de nivel */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-card p-4">
+            <div className="ocean-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 sm:p-5">
               <div className="space-y-1">
                 <h2 lang="en" className="text-sm font-bold text-ink">
                   {diagnosticTest.title}
@@ -390,14 +385,14 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                 <p className="text-xs text-ink-muted">{diagnosticTest.instructionsEs}</p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <fieldset
                   aria-label="Filtrar preguntas diagnósticas por nivel"
-                  className="inline-flex rounded-xl border border-line bg-muted p-1"
+                  className="inline-flex rounded-xl border border-line bg-muted/65 p-1"
                 >
                   {(
                     [
-                      { id: "ALL", label: "Todos (30)" },
+                      { id: "ALL", label: "Todas (30)" },
                       { id: "A1", label: "A1 (10)" },
                       { id: "A2", label: "A2 (10)" },
                       { id: "B1", label: "B1 (10)" },
@@ -409,9 +404,9 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                       aria-pressed={levelFilter === f.id}
                       onClick={() => setLevelFilter(f.id)}
                       className={cn(
-                        "min-h-9 rounded-lg px-2.5 py-1 text-xs font-semibold tabular-nums transition-colors",
+                        "min-h-9 rounded-lg px-2.5 py-1 text-xs font-semibold tabular-nums transition-all",
                         levelFilter === f.id
-                          ? "bg-card text-brand shadow-2xs"
+                          ? "bg-card text-brand shadow-xs"
                           : "text-ink-muted hover:text-ink",
                       )}
                     >
@@ -424,10 +419,10 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                   type="button"
                   disabled={answeredDiagCount === 0}
                   onClick={handleCalculateDiagnostic}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-xs font-semibold tabular-nums text-on-brand transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
+                  className="ocean-primary-btn inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold tabular-nums disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>Calcular y guardar diagnóstico ({answeredDiagCount}/30)</span>
+                  <span>Guardar diagnóstico ({answeredDiagCount}/30)</span>
                 </button>
               </div>
             </div>
@@ -444,13 +439,10 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                 const linkedModule = moduleTitleById.get(question.remediationModuleId);
 
                 return (
-                  <article
-                    key={question.id}
-                    className="rounded-2xl border border-line bg-card p-5 shadow-xs"
-                  >
+                  <article key={question.id} className="ocean-card rounded-2xl p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg bg-muted px-2 font-mono text-xs font-bold tabular-nums text-ink">
+                        <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg bg-brand-soft px-2 font-mono text-xs font-bold tabular-nums text-brand">
                           #{globalIndex + 1}
                         </span>
                         <Badge variant="default">Nivel {question.cefrLevel}</Badge>
@@ -464,12 +456,12 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
 
                     <p
                       lang="en"
-                      className="mt-3 rounded-xl border border-line bg-canvas p-4 text-sm font-medium leading-relaxed text-ink"
+                      className="mt-3.5 rounded-xl bg-muted/45 p-4 text-sm font-medium leading-relaxed text-ink"
                     >
                       {question.prompt}
                     </p>
 
-                    <fieldset className="mt-3 grid gap-2 sm:grid-cols-2">
+                    <fieldset className="mt-3.5 grid gap-2.5 sm:grid-cols-2">
                       <legend className="visually-hidden">
                         Opciones de diagnóstico pregunta {globalIndex + 1}
                       </legend>
@@ -478,12 +470,12 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                         const isRight = opt.id === question.correctOptionId;
 
                         let optClass =
-                          "border-line bg-card text-ink hover:border-line-strong hover:bg-muted/60";
+                          "border-line bg-card text-ink hover:border-brand/50 hover:bg-brand-soft/30";
                         if (isAnswered) {
                           if (isRight) {
-                            optClass = "border-ok-border bg-ok-bg text-ok-fg font-semibold";
+                            optClass = "border-ok-border/70 bg-ok-bg text-ok-fg font-semibold";
                           } else if (isChosen && !isRight) {
-                            optClass = "border-err-border bg-err-bg text-err-fg";
+                            optClass = "border-err-border/70 bg-err-bg text-err-fg";
                           }
                         }
 
@@ -491,7 +483,7 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                           <label
                             key={opt.id}
                             className={cn(
-                              "flex min-h-11 cursor-pointer items-start gap-2.5 rounded-xl border px-3.5 py-2 text-left text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand",
+                              "flex min-h-11 cursor-pointer items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand",
                               optClass,
                             )}
                           >
@@ -503,7 +495,7 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                               onChange={() => handleSelectDiagAnswer(question.id, opt.id)}
                               className="visually-hidden"
                             />
-                            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-current/30 font-mono text-xs font-bold">
+                            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-current/25 font-mono text-xs font-bold">
                               {opt.id}
                             </span>
                             <span lang="en">{opt.text}</span>
@@ -512,9 +504,9 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                       })}
                     </fieldset>
 
-                    {/* Explicación diagnóstica inmediata de las 4 opciones A–D */}
+                    {/* Explicación inmediata de las 4 opciones A–D */}
                     {isAnswered ? (
-                      <div className="mt-4 space-y-2.5 rounded-xl border border-line bg-muted/60 p-4">
+                      <div className="mt-4 space-y-2.5 rounded-2xl border border-line/80 bg-muted/40 p-4">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           {isCorrect ? (
                             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-ok-fg">
@@ -525,8 +517,7 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-err-fg">
                               <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                               <span>
-                                Elegiste {selectedChoice} · Respuesta correcta:{" "}
-                                {question.correctOptionId}
+                                Elegiste {selectedChoice} · Correcta: {question.correctOptionId}
                               </span>
                             </span>
                           )}
@@ -535,7 +526,7 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                             <button
                               type="button"
                               onClick={() => handleOpenCapsule(linkedModule.id)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-warn-border/60 bg-warn-bg px-2.5 py-1 text-xs font-semibold text-warn-fg hover:bg-card"
+                              className="inline-flex items-center gap-1 rounded-lg border border-warn-border/45 bg-warn-bg px-2.5 py-1 text-xs font-semibold text-warn-fg hover:bg-card"
                             >
                               <span>Repasar cápsula {linkedModule.cefrLevel}</span>
                               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -551,12 +542,12 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                               <div
                                 key={opt.id}
                                 className={cn(
-                                  "rounded-lg border px-3 py-2 text-xs leading-relaxed",
+                                  "rounded-xl border px-3 py-2 text-xs leading-relaxed",
                                   isRight
-                                    ? "border-ok-border/50 bg-ok-bg text-ok-fg"
+                                    ? "border-ok-border/40 bg-ok-bg text-ok-fg"
                                     : isUser
-                                      ? "border-err-border/50 bg-err-bg text-err-fg"
-                                      : "border-line bg-card text-ink-muted",
+                                      ? "border-err-border/40 bg-err-bg text-err-fg"
+                                      : "border-line/70 bg-card text-ink-muted",
                                 )}
                               >
                                 <div className="flex flex-wrap items-center gap-1.5 font-semibold text-ink">
@@ -580,28 +571,28 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
             </div>
 
             {/* Pie del Test Diagnóstico */}
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-card p-4">
+            <div className="ocean-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 sm:p-5">
               <span className="text-xs text-ink-muted tabular-nums">
-                Has respondido <strong>{answeredDiagCount}</strong> de <strong>30</strong> preguntas
-                calibradas.
+                Has respondido <strong className="text-ink">{answeredDiagCount}</strong> de{" "}
+                <strong className="text-ink">30</strong> preguntas.
               </span>
               <div className="flex flex-wrap gap-2.5">
                 <button
                   type="button"
                   onClick={handleResetDiagnostic}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-muted px-4 py-2 text-xs font-semibold text-ink hover:border-line-strong"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-card px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Limpiar respuestas</span>
+                  <span>Limpiar</span>
                 </button>
                 <button
                   type="button"
                   disabled={answeredDiagCount === 0}
                   onClick={handleCalculateDiagnostic}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-5 py-2 text-xs font-semibold tabular-nums text-on-brand transition-colors hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
+                  className="ocean-primary-btn inline-flex min-h-10 items-center gap-2 rounded-xl px-5 py-2 text-xs font-semibold tabular-nums disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                  <span>Finalizar y guardar diagnóstico ({answeredDiagCount}/30)</span>
+                  <span>Finalizar y guardar ({answeredDiagCount}/30)</span>
                 </button>
               </div>
             </div>
@@ -609,11 +600,11 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
         ) : null}
       </div>
 
-      {/* PANEL 2: VISOR DE LAS 6 CÁPSULAS DE REMEDIACIÓN */}
+      {/* PANEL 2: VISOR DE LAS 6 CÁPSULAS DE REPASO */}
       <div role="tabpanel" aria-labelledby={capsulesTabId} hidden={activeTab !== "capsules"}>
         <div className="space-y-6">
           {/* Selector de las 6 cápsulas */}
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
             {modules.map((mod) => {
               const modStatus = getFoundationStatus(mod.id);
               const isSelected = activeModule?.id === mod.id;
@@ -625,10 +616,8 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                   type="button"
                   onClick={() => handleOpenCapsule(mod.id)}
                   className={cn(
-                    "flex flex-col justify-between rounded-2xl border p-4 text-left transition-colors",
-                    isSelected
-                      ? "border-brand bg-info-bg/50 ring-1 ring-brand"
-                      : "border-line bg-card hover:border-line-strong",
+                    "ocean-card-interactive flex flex-col justify-between rounded-2xl p-4 text-left",
+                    isSelected ? "border-brand bg-brand-soft/45 ring-1 ring-brand/30" : "",
                   )}
                 >
                   <div>
@@ -644,9 +633,9 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                     </h2>
                     <p className="mt-1 text-xs leading-snug text-ink-muted">{mod.subtitleEs}</p>
                   </div>
-                  <div className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-brand tabular-nums">
+                  <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-brand tabular-nums">
                     <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{mod.estimatedMinutes} min de estudio focalizado</span>
+                    <span>{mod.estimatedMinutes} min</span>
                   </div>
                 </button>
               );
@@ -655,16 +644,16 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
 
           {/* Detalle de la cápsula activa */}
           {activeModule ? (
-            <article className="space-y-6 rounded-2xl border border-line bg-card p-6 shadow-xs">
-              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-4">
+            <article className="ocean-card space-y-6 rounded-3xl p-6">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line/80 pb-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="default">Cápsula Nivel {activeModule.cefrLevel}</Badge>
-                    <Badge variant="neutral" className="tabular-nums">
-                      {activeModule.estimatedMinutes} min
-                    </Badge>
+                    <Badge variant="default">Nivel {activeModule.cefrLevel}</Badge>
+                    <span className="text-xs font-medium tabular-nums text-ink-muted">
+                      · {activeModule.estimatedMinutes} min
+                    </span>
                     {recommendedSet.has(activeModule.id) ? (
-                      <Badge variant="warning">Prioridad por Diagnóstico</Badge>
+                      <Badge variant="warning">Sugerida por tu diagnóstico</Badge>
                     ) : null}
                   </div>
                   <h2 lang="en" className="mt-2 text-xl font-bold text-ink">
@@ -674,8 +663,8 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                 </div>
 
                 <div className="space-y-1">
-                  <span className="block text-xs font-bold text-ink-muted">
-                    Estado de esta cápsula:
+                  <span className="block text-xs font-semibold text-ink-muted">
+                    Estado de esta cápsula
                   </span>
                   <StatusSegmentedControl
                     value={getFoundationStatus(activeModule.id)}
@@ -687,59 +676,56 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
 
               {/* Regla central y puente hacia iTEP B2 */}
               <div className="grid gap-4 lg:grid-cols-2">
-                <div className="rounded-xl border border-line bg-canvas p-4">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-brand">
+                <div className="rounded-2xl bg-muted/45 p-4">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-brand">
                     <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Síntesis estructural del módulo</span>
+                    <span>Regla esencial</span>
                   </div>
                   <p className="mt-2 text-sm leading-relaxed text-ink">
                     {activeModule.coreRuleSummaryEs}
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-info-border/50 bg-info-bg p-4 text-info-fg">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide">
+                <div className="rounded-2xl border border-brand/20 bg-brand-soft/45 p-4 text-ink">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-brand">
                     <Lightbulb className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Puente directo hacia iTEP Nivel B2</span>
+                    <span>Cómo te ayuda en iTEP B2</span>
                   </div>
                   <p className="mt-2 text-sm leading-relaxed">{activeModule.itepBridgeTipEs}</p>
                 </div>
               </div>
 
               {/* Tabla semántica accesible de contraste */}
-              <div className="space-y-2">
-                <h3 className="text-sm font-bold text-ink">
-                  Contraste de errores frecuentes frente al estándar universitario iTEP
-                </h3>
+              <div className="space-y-2.5">
+                <h3 className="text-sm font-bold text-ink">Errores comunes vs. forma correcta</h3>
                 <section
                   aria-labelledby={tableCaptionId}
-                  className="foundation-table-wrapper rounded-xl border border-line"
+                  className="foundation-table-wrapper rounded-2xl border border-line/80"
                 >
                   <table className="text-left text-xs sm:text-sm">
                     <caption
                       id={tableCaptionId}
-                      className="border-b border-line bg-muted px-4 py-2.5 text-left text-xs font-bold text-ink"
+                      className="border-b border-line/80 bg-muted/55 px-4 py-2.5 text-left text-xs font-semibold text-ink"
                     >
-                      Contraste gramatical y pragmático —{" "}
-                      <span lang="en">{activeModule.title}</span>
+                      Comparación rápida — <span lang="en">{activeModule.title}</span>
                     </caption>
-                    <thead className="bg-muted text-xs uppercase tracking-wide text-ink-muted">
+                    <thead className="bg-muted/40 text-xs uppercase tracking-wide text-ink-muted">
                       <tr>
-                        <th scope="col" className="border-b border-line px-4 py-3 font-bold">
-                          Concepto clave
+                        <th scope="col" className="border-b border-line/80 px-4 py-3 font-semibold">
+                          Tema
                         </th>
-                        <th scope="col" className="border-b border-line px-4 py-3 font-bold">
-                          Estructura errónea (Evitar)
+                        <th scope="col" className="border-b border-line/80 px-4 py-3 font-semibold">
+                          Evitar
                         </th>
-                        <th scope="col" className="border-b border-line px-4 py-3 font-bold">
-                          Estructura correcta iTEP
+                        <th scope="col" className="border-b border-line/80 px-4 py-3 font-semibold">
+                          Forma correcta
                         </th>
-                        <th scope="col" className="border-b border-line px-4 py-3 font-bold">
-                          Impacto en el examen
+                        <th scope="col" className="border-b border-line/80 px-4 py-3 font-semibold">
+                          Por qué importa
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-line bg-card">
+                    <tbody className="divide-y divide-line/70 bg-card">
                       {activeModule.contrastTable.map((row) => (
                         <tr key={`${activeModule.id}-${row.conceptEs}`}>
                           <th scope="row" className="px-4 py-3 font-semibold text-ink align-top">
@@ -761,19 +747,15 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                 </section>
               </div>
 
-              {/* Micro-verificación interactiva de 5 preguntas */}
-              <div className="space-y-4 border-t border-line pt-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-base font-bold text-ink">
-                      Micro-verificación práctica ({activeModule.microCheckQuestions.length}{" "}
-                      reactivos)
-                    </h3>
-                    <p className="text-xs text-ink-muted">
-                      Responde para comprobar el dominio de la cápsula y revisar la explicación de
-                      cada opción.
-                    </p>
-                  </div>
+              {/* Práctica rápida de 5 preguntas */}
+              <div className="space-y-4 border-t border-line/80 pt-5">
+                <div>
+                  <h3 className="text-base font-bold text-ink">
+                    Práctica rápida ({activeModule.microCheckQuestions.length} preguntas)
+                  </h3>
+                  <p className="mt-0.5 text-xs text-ink-muted">
+                    Comprueba tu dominio y lee la explicación de cada opción.
+                  </p>
                 </div>
 
                 {(() => {
@@ -794,7 +776,7 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                           return (
                             <div
                               key={mq.id}
-                              className="rounded-xl border border-line bg-canvas p-4"
+                              className="rounded-2xl border border-line/80 bg-muted/30 p-4"
                             >
                               <p
                                 lang="en"
@@ -808,20 +790,20 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
 
                               <fieldset className="mt-3 grid gap-2 sm:grid-cols-2">
                                 <legend className="visually-hidden">
-                                  Micro-verificación pregunta {qIdx + 1}
+                                  Práctica pregunta {qIdx + 1}
                                 </legend>
                                 {mq.options.map((opt) => {
                                   const isChosen = selected === opt.id;
                                   const isRight = opt.id === mq.correctOptionId;
 
                                   let optStyle =
-                                    "border-line bg-card text-ink hover:border-line-strong";
+                                    "border-line bg-card text-ink hover:border-brand/50 hover:bg-brand-soft/30";
                                   if (showFeedback && selected !== undefined) {
                                     if (isRight) {
                                       optStyle =
-                                        "border-ok-border bg-ok-bg text-ok-fg font-semibold";
+                                        "border-ok-border/70 bg-ok-bg text-ok-fg font-semibold";
                                     } else if (isChosen && !isRight) {
-                                      optStyle = "border-err-border bg-err-bg text-err-fg";
+                                      optStyle = "border-err-border/70 bg-err-bg text-err-fg";
                                     }
                                   }
 
@@ -829,7 +811,7 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                                     <label
                                       key={opt.id}
                                       className={cn(
-                                        "flex min-h-11 cursor-pointer items-start gap-2.5 rounded-xl border px-3 py-2 text-left text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand",
+                                        "flex min-h-11 cursor-pointer items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand",
                                         optStyle,
                                       )}
                                     >
@@ -849,7 +831,7 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                                         }
                                         className="visually-hidden"
                                       />
-                                      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-current/30 font-mono text-xs font-bold">
+                                      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-current/25 font-mono text-xs font-bold">
                                         {opt.id}
                                       </span>
                                       <span lang="en">{opt.text}</span>
@@ -859,7 +841,7 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                               </fieldset>
 
                               {showFeedback && selected !== undefined ? (
-                                <div className="mt-3 space-y-1.5 rounded-lg border border-line bg-card p-3">
+                                <div className="mt-3 space-y-1.5 rounded-xl border border-line/80 bg-card p-3.5">
                                   <p
                                     className={cn(
                                       "inline-flex items-center gap-1.5 text-xs font-bold",
@@ -884,12 +866,12 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                                     <div
                                       key={opt.id}
                                       className={cn(
-                                        "rounded-md border px-2.5 py-1.5 text-xs leading-relaxed",
+                                        "rounded-lg border px-3 py-1.5 text-xs leading-relaxed",
                                         opt.id === mq.correctOptionId
-                                          ? "border-ok-border/50 bg-ok-bg text-ok-fg"
+                                          ? "border-ok-border/40 bg-ok-bg text-ok-fg"
                                           : opt.id === selected
-                                            ? "border-err-border/50 bg-err-bg text-err-fg"
-                                            : "border-line bg-muted/40 text-ink-muted",
+                                            ? "border-err-border/40 bg-err-bg text-err-fg"
+                                            : "border-line/70 bg-muted/35 text-ink-muted",
                                       )}
                                     >
                                       <strong className="font-mono">[{opt.id}] </strong>
@@ -903,10 +885,10 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                         })}
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-muted/60 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-muted/50 p-4">
                         <div className="text-xs font-semibold tabular-nums text-ink">
-                          Resultado actual: {modCorrectCount} /{" "}
-                          {activeModule.microCheckQuestions.length} aciertos
+                          Resultado: {modCorrectCount} / {activeModule.microCheckQuestions.length}{" "}
+                          aciertos
                         </div>
                         <div className="flex flex-wrap gap-2">
                           <button
@@ -917,17 +899,17 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                                 [activeModule.id]: true,
                               }))
                             }
-                            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line-strong bg-card px-3.5 py-2 text-xs font-semibold text-ink hover:bg-canvas"
+                            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
                           >
-                            <span>Comprobar micro-verificación</span>
+                            <span>Revisar respuestas</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => setFoundationStatus(activeModule.id, "mastered")}
-                            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-hover"
+                            className="ocean-primary-btn inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
                           >
                             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                            <span>Marcar cápsula como Dominado</span>
+                            <span>Marcar como dominada</span>
                           </button>
                         </div>
                       </div>

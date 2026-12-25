@@ -1,57 +1,69 @@
 @import "tailwindcss";
 
 :root {
-  --surface-canvas-light: #f8fafc;
-  --surface-canvas-dark: #0b1120;
+  /* Light Deep Ocean — Calm, luminous ocean-mist palette */
+  --surface-canvas-light: #f2f7fa;
+  --surface-canvas-dark: #071522;
   --surface-card-light: #ffffff;
-  --surface-card-dark: #111827;
-  --surface-muted-light: #f1f5f9;
-  --surface-muted-dark: #1e293b;
+  --surface-card-dark: #0d2033;
+  --surface-muted-light: #e7f1f6;
+  --surface-muted-dark: #132c44;
 
-  --text-primary-light: #0f172a;
-  --text-primary-dark: #f8fafc;
-  --text-muted-light: #475569;
-  --text-muted-dark: #cbd5e1;
+  --text-primary-light: #0b2538;
+  --text-primary-dark: #ecf5fa;
+  --text-muted-light: #3f6076;
+  --text-muted-dark: #a4c2d6;
 
-  --border-subtle-light: #cbd5e1;
-  --border-subtle-dark: #334155;
-  --border-strong-light: #64748b;
-  --border-strong-dark: #64748b;
+  --border-subtle-light: #cce0ea;
+  --border-subtle-dark: #1f3e59;
+  --border-strong-light: #6b95ad;
+  --border-strong-dark: #4b7a9c;
 
-  --brand-accent-light: #1d4ed8;
-  --brand-accent-dark: #60a5fa;
-  --brand-accent-hover-light: #1e40af;
-  --brand-accent-hover-dark: #93c5fd;
+  --brand-accent-light: #0c5a78;
+  --brand-accent-dark: #4cc9e8;
+  --brand-accent-hover-light: #08445c;
+  --brand-accent-hover-dark: #7ad9f0;
   --brand-on-accent-light: #ffffff;
-  --brand-on-accent-dark: #0b1120;
+  --brand-on-accent-dark: #061826;
+  --brand-soft-light: #dff1f8;
+  --brand-soft-dark: #103249;
 
-  --status-success-fg-light: #065f46;
-  --status-success-fg-dark: #a7f3d0;
-  --status-success-bg-light: #ecfdf5;
-  --status-success-bg-dark: #0c2922;
-  --status-success-border-light: #059669;
-  --status-success-border-dark: #34d399;
+  --hero-glow-1-light: rgb(14 116 144 / 0.12);
+  --hero-glow-1-dark: rgb(76 201 232 / 0.14);
+  --hero-glow-2-light: rgb(20 184 166 / 0.09);
+  --hero-glow-2-dark: rgb(20 184 166 / 0.1);
+  --shadow-tint-light: rgb(8 47 73 / 0.08);
+  --shadow-tint-dark: rgb(2 8 15 / 0.42);
+  --shadow-tint-soft-light: rgb(8 47 73 / 0.045);
+  --shadow-tint-soft-dark: rgb(2 8 15 / 0.24);
 
-  --status-warning-fg-light: #78350f;
-  --status-warning-fg-dark: #fde68a;
-  --status-warning-bg-light: #fffbeb;
-  --status-warning-bg-dark: #2c1f0b;
-  --status-warning-border-light: #d97706;
-  --status-warning-border-dark: #fbbf24;
+  --status-success-fg-light: #0b5948;
+  --status-success-fg-dark: #8eedd2;
+  --status-success-bg-light: #e8f8f3;
+  --status-success-bg-dark: #0b2c27;
+  --status-success-border-light: #0f8a70;
+  --status-success-border-dark: #2bb89a;
 
-  --status-danger-fg-light: #881337;
-  --status-danger-fg-dark: #fecdd3;
-  --status-danger-bg-light: #fff1f2;
-  --status-danger-bg-dark: #31101b;
-  --status-danger-border-light: #e11d48;
-  --status-danger-border-dark: #fb7185;
+  --status-warning-fg-light: #7c4508;
+  --status-warning-fg-dark: #fde09a;
+  --status-warning-bg-light: #fef7e8;
+  --status-warning-bg-dark: #2b210e;
+  --status-warning-border-light: #d48216;
+  --status-warning-border-dark: #eab308;
 
-  --status-info-fg-light: #1e3a8a;
-  --status-info-fg-dark: #bfdbfe;
-  --status-info-bg-light: #eff6ff;
-  --status-info-bg-dark: #102242;
-  --status-info-border-light: #2563eb;
-  --status-info-border-dark: #60a5fa;
+  --status-danger-fg-light: #981b39;
+  --status-danger-fg-dark: #fec4d0;
+  --status-danger-bg-light: #fdf1f4;
+  --status-danger-bg-dark: #321220;
+  --status-danger-border-light: #d9385a;
+  --status-danger-border-dark: #f45d7b;
+
+  --status-info-fg-light: #0a4c69;
+  --status-info-fg-dark: #a7e3f7;
+  --status-info-bg-light: #e6f4fa;
+  --status-info-bg-dark: #0e2c42;
+  --status-info-border-light: #147da3;
+  --status-info-border-dark: #38b2d8;
 
   --surface-canvas: var(--surface-canvas-light);
   --surface-card: var(--surface-card-light);
@@ -63,6 +75,11 @@
   --brand-accent: var(--brand-accent-light);
   --brand-accent-hover: var(--brand-accent-hover-light);
   --brand-on-accent: var(--brand-on-accent-light);
+  --brand-soft: var(--brand-soft-light);
+  --hero-glow-1: var(--hero-glow-1-light);
+  --hero-glow-2: var(--hero-glow-2-light);
+  --shadow-tint: var(--shadow-tint-light);
+  --shadow-tint-soft: var(--shadow-tint-soft-light);
 
   --status-success-fg: var(--status-success-fg-light);
   --status-success-bg: var(--status-success-bg-light);
@@ -88,6 +105,11 @@
     --brand-accent: var(--brand-accent-dark);
     --brand-accent-hover: var(--brand-accent-hover-dark);
     --brand-on-accent: var(--brand-on-accent-dark);
+    --brand-soft: var(--brand-soft-dark);
+    --hero-glow-1: var(--hero-glow-1-dark);
+    --hero-glow-2: var(--hero-glow-2-dark);
+    --shadow-tint: var(--shadow-tint-dark);
+    --shadow-tint-soft: var(--shadow-tint-soft-dark);
 
     --status-success-fg: var(--status-success-fg-dark);
     --status-success-bg: var(--status-success-bg-dark);
@@ -117,6 +139,11 @@
     --brand-accent: var(--brand-accent-dark);
     --brand-accent-hover: var(--brand-accent-hover-dark);
     --brand-on-accent: var(--brand-on-accent-dark);
+    --brand-soft: var(--brand-soft-dark);
+    --hero-glow-1: var(--hero-glow-1-dark);
+    --hero-glow-2: var(--hero-glow-2-dark);
+    --shadow-tint: var(--shadow-tint-dark);
+    --shadow-tint-soft: var(--shadow-tint-soft-dark);
 
     --status-success-fg: var(--status-success-fg-dark);
     --status-success-bg: var(--status-success-bg-dark);
@@ -144,6 +171,11 @@
     --brand-accent: var(--brand-accent-light);
     --brand-accent-hover: var(--brand-accent-hover-light);
     --brand-on-accent: var(--brand-on-accent-light);
+    --brand-soft: var(--brand-soft-light);
+    --hero-glow-1: var(--hero-glow-1-light);
+    --hero-glow-2: var(--hero-glow-2-light);
+    --shadow-tint: var(--shadow-tint-light);
+    --shadow-tint-soft: var(--shadow-tint-soft-light);
 
     --status-success-fg: var(--status-success-fg-light);
     --status-success-bg: var(--status-success-bg-light);
@@ -173,6 +205,11 @@
       var(--brand-accent-hover-dark)
     );
     --brand-on-accent: light-dark(var(--brand-on-accent-light), var(--brand-on-accent-dark));
+    --brand-soft: light-dark(var(--brand-soft-light), var(--brand-soft-dark));
+    --hero-glow-1: light-dark(var(--hero-glow-1-light), var(--hero-glow-1-dark));
+    --hero-glow-2: light-dark(var(--hero-glow-2-light), var(--hero-glow-2-dark));
+    --shadow-tint: light-dark(var(--shadow-tint-light), var(--shadow-tint-dark));
+    --shadow-tint-soft: light-dark(var(--shadow-tint-soft-light), var(--shadow-tint-soft-dark));
 
     --status-success-fg: light-dark(var(--status-success-fg-light), var(--status-success-fg-dark));
     --status-success-bg: light-dark(var(--status-success-bg-light), var(--status-success-bg-dark));
@@ -204,6 +241,7 @@
   }
 
   accent-color: var(--brand-accent);
+  scroll-padding-top: 5.5rem;
 }
 
 @theme inline {
@@ -217,6 +255,7 @@
   --color-brand: var(--brand-accent);
   --color-brand-hover: var(--brand-accent-hover);
   --color-on-brand: var(--brand-on-accent);
+  --color-brand-soft: var(--brand-soft);
   --color-ok-fg: var(--status-success-fg);
   --color-ok-bg: var(--status-success-bg);
   --color-ok-border: var(--status-success-border);
@@ -237,8 +276,16 @@ body {
   background-color: var(--surface-canvas);
   color: var(--text-primary);
   font-family:
-    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    sans-serif;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button:not(:disabled),
+summary,
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
 }
 
 :focus-visible {
@@ -250,6 +297,114 @@ body {
 input:is(:autofill, :-webkit-autofill) {
   box-shadow: inset 0 0 0 2px var(--brand-accent);
   border-color: var(--brand-accent);
+}
+
+/* Harmonized native progress bars */
+progress {
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  overflow: hidden;
+  border-radius: 9999px;
+  background-color: var(--surface-muted);
+}
+
+progress::-webkit-progress-bar {
+  border-radius: 9999px;
+  background-color: var(--surface-muted);
+}
+
+progress::-webkit-progress-value {
+  border-radius: 9999px;
+  background-color: var(--brand-accent);
+  transition: width 280ms ease;
+}
+
+progress::-moz-progress-bar {
+  border-radius: 9999px;
+  background-color: var(--brand-accent);
+}
+
+/* Light Deep Ocean atmospheric surfaces (pure CSS, CSP-safe) */
+.ocean-hero-backdrop {
+  background-image:
+    radial-gradient(62% 52% at 14% 0%, var(--hero-glow-1), transparent 72%),
+    radial-gradient(50% 46% at 88% 8%, var(--hero-glow-2), transparent 68%);
+}
+
+.ocean-header-glass {
+  background-color: color-mix(in srgb, var(--surface-card) 86%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.ocean-brand-tile {
+  background: linear-gradient(
+    135deg,
+    var(--brand-accent) 0%,
+    color-mix(in srgb, var(--brand-accent) 76%, var(--status-success-border)) 100%
+  );
+  color: var(--brand-on-accent);
+  box-shadow: 0 6px 16px -6px var(--shadow-tint);
+}
+
+.ocean-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow:
+    0 1px 2px var(--shadow-tint-soft),
+    0 10px 28px -16px var(--shadow-tint);
+}
+
+.ocean-card-interactive {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow:
+    0 1px 2px var(--shadow-tint-soft),
+    0 8px 22px -16px var(--shadow-tint);
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.ocean-card-interactive:hover {
+  border-color: var(--border-strong);
+  box-shadow:
+    0 4px 12px var(--shadow-tint-soft),
+    0 16px 32px -18px var(--shadow-tint);
+  transform: translateY(-1px);
+}
+
+.ocean-feature-band {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--brand-soft) 72%, var(--surface-card)) 0%,
+    var(--surface-card) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--brand-accent) 24%, var(--border-subtle));
+  box-shadow:
+    0 1px 3px var(--shadow-tint-soft),
+    0 14px 32px -18px var(--shadow-tint);
+}
+
+.ocean-primary-btn {
+  background-color: var(--brand-accent);
+  color: var(--brand-on-accent);
+  box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--brand-accent) 65%, transparent);
+  transition:
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 120ms ease;
+}
+
+.ocean-primary-btn:hover:not(:disabled) {
+  background-color: var(--brand-accent-hover);
+  box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--brand-accent) 80%, transparent);
+}
+
+.ocean-primary-btn:active:not(:disabled) {
+  transform: translateY(0.5px);
 }
 
 /* Below-the-fold rendering optimization paired with intrinsic size (modern-web-guidance: defer-rendering-heavy-content) */
@@ -283,8 +438,8 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgb(15 23 42 / 0.6);
-  backdrop-filter: blur(2px);
+  background-color: rgb(7 21 34 / 0.56);
+  backdrop-filter: blur(4px);
 }
 
 /* Accessible single-row tablist indicator (modern-web-guidance: tabs) */
@@ -297,9 +452,15 @@ dialog::backdrop {
   &::after {
     content: "";
     position: absolute;
-    inset: auto 0 0;
-    border-block-end: 3px solid var(--brand-accent);
+    inset: auto 0.5rem 0;
+    height: 3px;
+    border-radius: 9999px 9999px 0 0;
+    background-color: var(--brand-accent);
   }
+}
+
+.ocean-pill-tabs [role="tab"][aria-selected="true"]::after {
+  display: none;
 }
 
 /* Responsive container-query contrast table (modern-web-guidance: responsive-table) */
@@ -313,9 +474,9 @@ dialog::backdrop {
   border-collapse: separate;
   border-spacing: 0;
   inline-size: 100%;
-  --col-incorrect: "Estructura errónea (Evitar)";
-  --col-correct: "Estructura correcta iTEP";
-  --col-impact: "Impacto en el examen";
+  --col-incorrect: "Evitar";
+  --col-correct: "Forma correcta";
+  --col-impact: "Por qué importa en el examen";
 }
 
 .foundation-table-wrapper thead {
@@ -341,7 +502,7 @@ dialog::backdrop {
   .foundation-table-wrapper tbody tr {
     margin-block-end: 1rem;
     border: 1px solid var(--border-subtle);
-    border-radius: 0.75rem;
+    border-radius: 0.875rem;
     overflow: hidden;
     background-color: var(--surface-card);
   }

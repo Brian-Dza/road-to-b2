@@ -1,9 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
-import { type RegisterEdgeResponse, RegisterEdgeResponseSchema } from "@/schemas/account.schema.ts";
-import type { CefrLevel } from "@/schemas/curriculum.schema.ts";
 
 const envUrl = import.meta.env.VITE_SUPABASE_URL;
 const envKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const envTurnstileKey = import.meta.env.VITE_TURNSTILE_SITE_KEY;
 
 if (typeof envUrl !== "string" || envUrl.trim().length === 0) {
   throw new Error(
@@ -17,70 +16,39 @@ if (typeof envKey !== "string" || envKey.trim().length === 0) {
   );
 }
 
-const SUPABASE_URL: string = envUrl.trim();
+function validateSupabaseUrl(rawUrl: string): string {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    throw new Error("Invalid VITE_SUPABASE_URL format. Must be a valid HTTPS URL.");
+  }
+
+  const isLocalHttp =
+    parsed.protocol === "http:" &&
+    (parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost");
+
+  if (parsed.protocol !== "https:" && !isLocalHttp) {
+    throw new Error("Insecure VITE_SUPABASE_URL. HTTPS is required outside localhost.");
+  }
+
+  return parsed.origin;
+}
+
+const SUPABASE_URL: string = validateSupabaseUrl(envUrl.trim());
 const SUPABASE_PUBLISHABLE_KEY: string = envKey.trim();
+
+export const TURNSTILE_SITE_KEY: string | null =
+  typeof envTurnstileKey === "string" && envTurnstileKey.trim().length > 0
+    ? envTurnstileKey.trim()
+    : null;
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: {
+    flowType: "pkce",
     persistSession: true,
     autoRefreshToken: true,
-    detectSessionInUrl: false,
+    detectSessionInUrl: true,
     storageKey: "road-to-b2:supabase-auth:v1",
   },
 });
-
-export interface RegisterAccountRequest {
-  readonly email: string;
-  readonly password: string;
-  readonly displayName: string;
-  readonly currentCefr: CefrLevel;
-  readonly targetItepScore: number;
-  readonly vaultSalt: string;
-}
-
-export async function registerAccountViaEdge(
-  payload: RegisterAccountRequest,
-): Promise<RegisterEdgeResponse> {
-  const endpoint = `${SUPABASE_URL}/functions/v1/register-user`;
-
-  let response: Response;
-  try {
-    response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: SUPABASE_PUBLISHABLE_KEY,
-      },
-      body: JSON.stringify(payload),
-    });
-  } catch {
-    return {
-      ok: false,
-      code: "NETWORK_ERROR",
-      messageEs:
-        "No se pudo conectar con el servidor de cuentas. Verifica tu conexión a internet e inténtalo de nuevo.",
-    };
-  }
-
-  let rawJson: unknown;
-  try {
-    rawJson = await response.json();
-  } catch {
-    return {
-      ok: false,
-      code: "INVALID_RESPONSE",
-      messageEs: "Respuesta inesperada del servidor al crear la cuenta.",
-    };
-  }
-
-  const parsed = RegisterEdgeResponseSchema.safeParse(rawJson);
-  if (!parsed.success) {
-    return {
-      ok: false,
-      code: "SCHEMA_MISMATCH",
-      messageEs: "No se pudo completar el registro en este momento.",
-    };
-  }
-
-  return parsed.data;
-}

@@ -262,36 +262,36 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
     : undefined;
 
   return (
-    <section className="rounded-2xl border border-line bg-card p-5 shadow-xs">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+    <section className="ocean-card rounded-2xl p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/80 pb-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="default">
             {task.part === "part1_personal"
-              ? `Part 1 · Experiencia Académica (${task.prepSeconds}s prep · ${task.recordSeconds}s grabación)`
-              : `Part 2 · Postura Académica Dual (${task.prepSeconds}s prep · ${task.recordSeconds}s grabación)`}
+              ? "Part 1 · Respuesta personal"
+              : "Part 2 · Postura ante un tema"}
           </Badge>
           {checkedIndexes.length > 0 ? (
             <Badge variant="success" className="tabular-nums">
-              Rúbrica B2: {checkedIndexes.length} / {task.selfRubricChecklistEs.length}
+              Rúbrica: {checkedIndexes.length} / {task.selfRubricChecklistEs.length}
             </Badge>
           ) : null}
         </div>
         <span className="text-xs font-semibold text-ink-muted tabular-nums">
-          Prep {task.prepSeconds}s → Voz {task.recordSeconds}s
+          Prep {task.prepSeconds}s · Voz {task.recordSeconds}s
         </span>
       </div>
 
-      <h3 lang="en" className="mt-3 text-base font-bold text-ink">
+      <h3 lang="en" className="mt-3.5 text-base font-bold text-ink">
         {task.title}
       </h3>
 
       {/* Prompt auditivo en Part 2 */}
       {task.audioPrompt ? (
-        <div className="mt-3 rounded-xl border border-info-border/40 bg-info-bg p-3.5 text-info-fg">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+        <div className="mt-3 rounded-2xl border border-brand/20 bg-brand-soft/45 p-4 text-ink">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-brand">
             <span className="inline-flex items-center gap-1.5">
               <Volume2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Enunciado auditivo del examinador (Speaking Part 2)</span>
+              <span>Audio del tema</span>
             </span>
             {audioPromptDuration ? (
               <span className="font-mono tabular-nums">
@@ -305,24 +305,21 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
             src={resolvePublicAssetUrl(task.audioPrompt.audioUrl)}
             preload="metadata"
             aria-label={`Audio del enunciado: ${task.title}`}
-            className="mt-2 w-full"
+            className="mt-2.5 w-full"
           />
         </div>
       ) : null}
 
-      <div
-        lang="en"
-        className="mt-3 rounded-xl border border-line bg-canvas p-4 text-sm leading-relaxed text-ink"
-      >
+      <div lang="en" className="mt-3 rounded-xl bg-muted/45 p-4 text-sm leading-relaxed text-ink">
         {task.prompt}
       </div>
 
       {/* Guía estructural rápida */}
       {mode !== "mock" ? (
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-line bg-muted/60 p-3.5">
-            <h4 className="text-xs font-bold uppercase tracking-wide text-ink">
-              Arquitectura temporal recomendada
+        <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-2xl bg-muted/40 p-4">
+            <h4 className="text-xs font-semibold uppercase tracking-wide text-brand">
+              Estructura sugerida
             </h4>
             <ol
               lang="en"
@@ -334,9 +331,9 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
             </ol>
           </div>
 
-          <div className="rounded-xl border border-line bg-muted/60 p-3.5">
-            <h4 className="text-xs font-bold uppercase tracking-wide text-ink">
-              Fórmulas de arranque y cohesión B2
+          <div className="rounded-2xl bg-muted/40 p-4">
+            <h4 className="text-xs font-semibold uppercase tracking-wide text-brand">
+              Frases útiles B2
             </h4>
             <ul
               lang="en"
@@ -351,19 +348,19 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
       ) : null}
 
       {/* Máquina de estados interactiva: idle -> preparing -> recording -> review */}
-      <div className="mt-4 rounded-2xl border border-line-strong/60 bg-canvas p-4">
+      <div className="mt-4 rounded-2xl border border-line/80 bg-muted/30 p-4 sm:p-5">
         {phase === "idle" ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="text-xs leading-relaxed text-ink-muted">
-              Al iniciar tendrás <strong>{task.prepSeconds} segundos</strong> de preparación con
-              notas breves y la grabación de <strong>{task.recordSeconds} segundos</strong>{" "}
-              comenzará automáticamente.
+              Tendrás <strong className="text-ink">{task.prepSeconds} segundos</strong> para
+              preparar tus ideas y luego <strong className="text-ink">{task.recordSeconds}s</strong>{" "}
+              para grabar tu respuesta.
             </div>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={handleStartPreparation}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-hover"
+                className="ocean-primary-btn inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
               >
                 <Play className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Iniciar preparación ({task.prepSeconds}s)</span>
@@ -372,7 +369,7 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
                 <button
                   type="button"
                   onClick={() => setPhase("review")}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink hover:border-line-strong"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
                 >
                   <span>Ver rúbrica guardada</span>
                 </button>
@@ -383,10 +380,10 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
 
         {phase === "preparing" ? (
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warn-border/70 bg-warn-bg px-4 py-2.5 text-warn-fg">
-              <div className="flex items-center gap-2 text-xs font-bold">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warn-border/45 bg-warn-bg px-4 py-2.5 text-warn-fg">
+              <div className="flex items-center gap-2 text-xs font-semibold">
                 <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Fase 1/2 · Preparación activa (organiza 3 bloques clave)</span>
+                <span>Paso 1 de 2 · Preparación (anota 3 ideas clave)</span>
               </div>
               <span className="font-mono text-xl font-bold tabular-nums">
                 {formatSecondsMmSs(countdownSeconds)}
@@ -394,16 +391,17 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
             </div>
 
             <div>
-              <label htmlFor={notesInputId} className="block text-xs font-bold text-ink">
-                Notas rápidas de preparación (3 ideas o conectores, no oraciones completas)
+              <label htmlFor={notesInputId} className="block text-xs font-semibold text-ink">
+                Notas breves de apoyo
               </label>
               <textarea
                 id={notesInputId}
                 rows={2}
+                maxLength={4_000}
                 value={notes}
                 onChange={(e) => handleNotesChange(e.target.value)}
-                placeholder="1. Tesis directa · 2. Concesión + contraste · 3. Ejemplo concreto..."
-                className="mt-1 w-full rounded-xl border border-line-strong bg-card p-3 text-xs text-ink"
+                placeholder="1. Idea principal · 2. Contraste o razón · 3. Ejemplo concreto..."
+                className="mt-1.5 w-full rounded-xl border border-line bg-card p-3 text-xs text-ink focus:border-brand"
               />
             </div>
 
@@ -411,17 +409,17 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
               <button
                 type="button"
                 onClick={handleCancelFlow}
-                className="inline-flex min-h-10 items-center rounded-xl border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-ink"
+                className="inline-flex min-h-10 items-center rounded-xl border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
               >
                 Cancelar
               </button>
               <button
                 type="button"
                 onClick={() => void startRecordingPhase()}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-brand px-4 py-1.5 text-xs font-semibold text-on-brand hover:bg-brand-hover"
+                className="ocean-primary-btn inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 py-1.5 text-xs font-semibold"
               >
                 <FastForward className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Adelantar y grabar ahora ({task.recordSeconds}s)</span>
+                <span>Grabar ahora ({task.recordSeconds}s)</span>
               </button>
             </div>
           </div>
@@ -433,29 +431,27 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
               className={cn(
                 "flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3",
                 micStatus === "active"
-                  ? "border-err-border bg-err-bg text-err-fg"
+                  ? "border-err-border/60 bg-err-bg text-err-fg"
                   : micStatus === "permission_prompt"
-                    ? "border-info-border bg-info-bg text-info-fg"
-                    : "border-warn-border bg-warn-bg text-warn-fg",
+                    ? "border-info-border/50 bg-info-bg text-info-fg"
+                    : "border-warn-border/50 bg-warn-bg text-warn-fg",
               )}
             >
-              <div className="flex items-center gap-2 text-xs font-bold">
+              <div className="flex items-center gap-2 text-xs font-semibold">
                 {micStatus === "active" ? (
                   <>
                     <Mic className="h-4 w-4 shrink-0 animate-pulse" aria-hidden="true" />
-                    <span>Fase 2/2 · Grabando respuesta oficial en navegador…</span>
+                    <span>Paso 2 de 2 · Grabando tu respuesta…</span>
                   </>
                 ) : micStatus === "permission_prompt" ? (
                   <>
                     <Mic className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Fase 2/2 · Solicitando acceso al micrófono…</span>
+                    <span>Paso 2 de 2 · Solicitando permiso de micrófono…</span>
                   </>
                 ) : (
                   <>
                     <MicOff className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>
-                      Fase 2/2 · Cronómetro oficial activo (modo práctica sin micrófono detectado)
-                    </span>
+                    <span>Paso 2 de 2 · Tiempo en curso (práctica sin micrófono)</span>
                   </>
                 )}
               </div>
@@ -465,8 +461,8 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
             </div>
 
             {notes.trim().length > 0 ? (
-              <div className="rounded-xl border border-line bg-card p-3 text-xs text-ink">
-                <span className="font-bold text-ink-muted">Tus notas de apoyo: </span>
+              <div className="rounded-xl border border-line/80 bg-card p-3 text-xs text-ink">
+                <span className="font-semibold text-ink-muted">Tus notas: </span>
                 <span>{notes}</span>
               </div>
             ) : null}
@@ -475,10 +471,10 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
               <button
                 type="button"
                 onClick={finishRecordingToReview}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-on-brand hover:bg-brand-hover"
+                className="ocean-primary-btn inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
               >
                 <Square className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>Detener y revisar respuesta</span>
+                <span>Detener y revisar</span>
               </button>
             </div>
           </div>
@@ -489,27 +485,25 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-bold text-ok-fg">
                 <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Auto-escucha y auditoría de criterios B2</span>
+                <span>Escucha tu grabación y revisa los criterios B2</span>
               </div>
 
               {mode !== "mock_review" ? (
                 <button
                   type="button"
                   onClick={handleStartPreparation}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-line-strong bg-card px-3 py-1.5 text-xs font-semibold text-ink hover:bg-muted"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-line bg-card px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
                 >
                   <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>
-                    Volver a grabar ({task.prepSeconds}s + {task.recordSeconds}s)
-                  </span>
+                  <span>Volver a grabar</span>
                 </button>
               ) : null}
             </div>
 
             {recordedAudioUrl ? (
-              <div className="space-y-2 rounded-xl border border-line bg-card p-3.5">
+              <div className="space-y-2 rounded-xl border border-line/80 bg-card p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-ink">Tu grabación capturada:</span>
+                  <span className="text-xs font-semibold text-ink">Tu grabación:</span>
                   <a
                     href={recordedAudioUrl}
                     download={`${task.id}-speaking.webm`}
@@ -528,16 +522,15 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
                 />
               </div>
             ) : micStatus === "fallback_timer" ? (
-              <p className="rounded-xl border border-warn-border/60 bg-warn-bg px-3.5 py-2.5 text-xs text-warn-fg">
-                Práctica completada en modo cronómetro sin captura de micrófono. Evalúa tu desempeño
-                con la rúbrica oficial B2 a continuación.
+              <p className="rounded-xl border border-warn-border/45 bg-warn-bg px-3.5 py-2.5 text-xs text-warn-fg">
+                Práctica completada sin micrófono. Evalúa tu respuesta con la lista de abajo.
               </p>
             ) : null}
 
             {/* Rúbrica de autoevaluación persistente en speakingSelfScores */}
-            <div className="rounded-xl border border-line bg-card p-4">
-              <h4 className="text-xs font-bold uppercase tracking-wide text-ink">
-                Rúbrica oficial de autoevaluación iTEP Speaking B2
+            <div className="rounded-2xl border border-line/80 bg-card p-4">
+              <h4 className="text-xs font-semibold uppercase tracking-wide text-ink">
+                Autoevaluación Speaking B2
               </h4>
               <div className="mt-2.5 space-y-2">
                 {task.selfRubricChecklistEs.map((criterion, idx) => {
@@ -563,36 +556,36 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
                 })}
               </div>
 
-              <div className="mt-3">
+              <div className="mt-3.5">
                 <label
                   htmlFor={`${notesInputId}-review`}
-                  className="block text-xs font-bold text-ink"
+                  className="block text-xs font-semibold text-ink"
                 >
-                  Notas de autoevaluación (muletillas detectadas, conectores usados, cierre a
-                  tiempo)
+                  Notas para tu siguiente intento
                 </label>
                 <textarea
                   id={`${notesInputId}-review`}
                   rows={2}
+                  maxLength={4_000}
                   value={notes}
                   onChange={(e) => handleNotesChange(e.target.value)}
-                  placeholder="Anota qué mejorarás en tu próxima toma..."
-                  className="mt-1 w-full rounded-xl border border-line bg-canvas p-2.5 text-xs text-ink"
+                  placeholder="Anota qué mejorarás en tu próxima práctica..."
+                  className="mt-1.5 w-full rounded-xl border border-line bg-canvas/55 p-2.5 text-xs text-ink focus:border-brand focus:bg-card"
                 />
               </div>
             </div>
 
             {mode !== "mock" ? (
-              <details className="rounded-xl border border-line bg-muted/50 p-4">
-                <summary className="cursor-pointer text-xs font-bold text-ink">
+              <details className="rounded-2xl border border-line/80 bg-card p-4">
+                <summary className="cursor-pointer text-xs font-semibold text-ink">
                   <span className="inline-flex items-center gap-2">
                     <FileText className="h-4 w-4 text-brand" aria-hidden="true" />
-                    <span>Ver transcripción modelo nivel B2 sólido</span>
+                    <span>Ver respuesta modelo B2</span>
                   </span>
                 </summary>
                 <div
                   lang="en"
-                  className="mt-3 rounded-lg border border-line bg-card p-4 text-sm leading-relaxed text-ink"
+                  className="mt-3 rounded-xl bg-muted/45 p-4 text-sm leading-relaxed text-ink"
                 >
                   {task.modelTranscriptB2}
                 </div>

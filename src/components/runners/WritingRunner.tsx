@@ -14,6 +14,7 @@ import {
 import { useEffect, useId, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge.tsx";
 import { ExamTimer } from "@/components/ui/exam-timer.tsx";
+import { useAuth } from "@/context/auth-context.tsx";
 import { useProgress } from "@/context/progress-context.tsx";
 import { buildWritingAiPrompt, countWords, evaluateWritingWithGemini } from "@/lib/ai-evaluator.ts";
 import { cn } from "@/lib/utils.ts";
@@ -51,8 +52,7 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
   try {
     const helper = document.createElement("textarea");
     helper.value = text;
-    helper.style.position = "fixed";
-    helper.style.opacity = "0";
+    helper.className = "visually-hidden";
     document.body.appendChild(helper);
     helper.select();
     const ok = document.execCommand("copy");
@@ -71,7 +71,8 @@ function WritingTaskCard({
   onOpenSettings,
 }: WritingTaskCardProps) {
   const textareaId = useId();
-  const { progress, summary, saveWritingDraft } = useProgress();
+  const { decryptedGeminiApiKey, hasDecryptedGeminiKey } = useAuth();
+  const { progress, saveWritingDraft } = useProgress();
   const existingDraft = progress.writingDrafts[task.id];
 
   const [text, setText] = useState<string>(() => externalText ?? existingDraft?.text ?? "");
@@ -118,11 +119,13 @@ function WritingTaskCard({
       return;
     }
     setText(nextValue);
+    // Invalidate stale AI score whenever the draft text changes so mock scoring stays accurate
+    setEvaluation(undefined);
     if (mode === "study") {
       setAutoStartSignal((prev) => prev + 1);
     }
     onExternalTextChange?.(task.id, nextValue);
-    persistDraft(nextValue, elapsedSeconds, evaluation);
+    persistDraft(nextValue, elapsedSeconds, undefined);
   };
 
   const handleElapsedUpdate = (nextElapsed: number) => {
@@ -142,8 +145,8 @@ function WritingTaskCard({
   };
 
   const handleGeminiEvaluate = async () => {
-    const apiKey = progress.settings.geminiApiKey;
-    if (!apiKey || !summary.hasGeminiKey) {
+    const apiKey = decryptedGeminiApiKey;
+    if (!apiKey || !hasDecryptedGeminiKey) {
       onOpenSettings?.();
       return;
     }
@@ -185,29 +188,24 @@ function WritingTaskCard({
   }
 
   return (
-    <section className="rounded-2xl border border-line bg-card p-5 shadow-xs">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+    <section className="ocean-card rounded-2xl p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/80 pb-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="default">
-            {task.part === "part1_note"
-              ? "Part 1 · Nota Formal Breve (05:00 · 50–75 palabras)"
-              : "Part 2 · Ensayo Argumentativo Académico (20:00 · 175–225 palabras)"}
+            {task.part === "part1_note" ? "Part 1 · Nota formal" : "Part 2 · Ensayo argumentativo"}
           </Badge>
-          <Badge variant="neutral">Sin corrector ortográfico</Badge>
+          <span className="text-xs font-medium text-ink-muted">Sin autocorrector</span>
         </div>
         <span className="text-xs font-semibold text-ink-muted tabular-nums">
           Meta: {task.minWords}–{task.maxWords} palabras
         </span>
       </div>
 
-      <h3 lang="en" className="mt-3 text-base font-bold text-ink">
+      <h3 lang="en" className="mt-3.5 text-base font-bold text-ink">
         {task.title}
       </h3>
 
-      <div
-        lang="en"
-        className="mt-2.5 rounded-xl border border-line bg-canvas p-4 text-sm leading-relaxed text-ink"
-      >
+      <div lang="en" className="mt-2.5 rounded-xl bg-muted/45 p-4 text-sm leading-relaxed text-ink">
         {task.prompt}
       </div>
 
@@ -217,8 +215,8 @@ function WritingTaskCard({
             durationSeconds={task.timeLimitSeconds}
             label={
               task.part === "part1_note"
-                ? "Reloj Writing Part 1 (05:00)"
-                : "Reloj Writing Part 2 (20:00)"
+                ? "Tiempo Writing Part 1 (05:00)"
+                : "Tiempo Writing Part 2 (20:00)"
             }
             mode="study"
             externalAutoStartSignal={autoStartSignal}
@@ -226,21 +224,21 @@ function WritingTaskCard({
             onElapsedChange={handleElapsedUpdate}
           />
 
-          <div className="rounded-xl border border-info-border/40 bg-info-bg p-3.5 text-xs leading-relaxed text-info-fg">
+          <div className="rounded-2xl border border-brand/20 bg-brand-soft/45 p-4 text-xs leading-relaxed text-ink">
             <div className="flex items-start gap-2">
-              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
               <p>
-                <strong className="font-bold">Estrategia B2: </strong>
+                <strong className="font-semibold text-brand">Guía rápida B2: </strong>
                 {task.strategyGuideEs}
               </p>
             </div>
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-              <span className="font-bold">Conectores sugeridos:</span>
+              <span className="font-semibold text-ink-muted">Conectores sugeridos:</span>
               {task.recommendedConnectors.map((connector) => (
                 <span
                   key={connector}
                   lang="en"
-                  className="rounded-md border border-info-border/40 bg-card px-2 py-0.5 font-mono text-xs font-semibold text-ink"
+                  className="rounded-lg border border-line/80 bg-card px-2 py-0.5 font-mono text-xs font-medium text-ink"
                 >
                   {connector}
                 </span>
@@ -252,16 +250,17 @@ function WritingTaskCard({
 
       {/* Editor realista sin autocorrector */}
       <div className="mt-4">
-        <label htmlFor={textareaId} className="block text-xs font-bold text-ink">
+        <label htmlFor={textareaId} className="block text-xs font-semibold text-ink">
           {task.part === "part1_note"
-            ? "Redacción oficial Writing Part 1 (inglés sin corrector)"
-            : "Redacción oficial Writing Part 2 (inglés sin corrector)"}
+            ? "Tu respuesta — Part 1 (inglés)"
+            : "Tu respuesta — Part 2 (inglés)"}
         </label>
         <textarea
           id={textareaId}
           lang="en"
           value={text}
           readOnly={mode === "mock_review"}
+          maxLength={15_000}
           onFocus={() => {
             if (mode === "study") {
               setAutoStartSignal((prev) => prev + 1);
@@ -276,19 +275,19 @@ function WritingTaskCard({
           data-gramm_editor="false"
           data-enable-grammarly="false"
           rows={task.part === "part1_note" ? 6 : 12}
-          placeholder="Write your response here under real iTEP exam conditions (spellcheck disabled)..."
-          className="mt-1.5 w-full rounded-xl border border-line-strong bg-canvas p-4 text-sm leading-relaxed text-ink focus:border-brand"
+          placeholder="Write your response here under real iTEP exam conditions..."
+          className="mt-1.5 w-full rounded-2xl border border-line bg-canvas/55 p-4 text-sm leading-relaxed text-ink transition-colors hover:border-line-strong focus:border-brand focus:bg-card"
         />
 
         {/* Barra inferior fija de conteo de palabras en vivo */}
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-muted px-3.5 py-2.5">
-          <div className="flex items-center gap-2">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-muted/55 px-4 py-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-sm font-bold tabular-nums text-ink">
               {wordCount} {wordCount === 1 ? "palabra" : "palabras"}
             </span>
             <span
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold tabular-nums",
+                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium tabular-nums",
                 wordBadgeClass,
               )}
             >
@@ -296,19 +295,19 @@ function WritingTaskCard({
               <span>{wordRangeLabelEs}</span>
             </span>
           </div>
-          <span className="text-xs text-ink-muted">Borrador guardado automáticamente</span>
+          <span className="text-xs text-ink-muted">Guardado automático</span>
         </div>
       </div>
 
       {/* Herramientas de autoevaluación, IA y respuesta modelo (solo en estudio o revisión post-mock) */}
       {mode !== "mock" ? (
-        <div className="mt-5 space-y-4 border-t border-line pt-4">
+        <div className="mt-5 space-y-4 border-t border-line/80 pt-4">
           {/* Acciones de Evaluación IA */}
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={handleCopyPrompt}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-hover"
+              className="ocean-primary-btn inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
             >
               {copyStatus === "copied" ? (
                 <>
@@ -323,22 +322,22 @@ function WritingTaskCard({
               )}
             </button>
 
-            {summary.hasGeminiKey ? (
+            {hasDecryptedGeminiKey ? (
               <button
                 type="button"
                 disabled={aiStatus === "loading"}
                 onClick={handleGeminiEvaluate}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-brand bg-info-bg px-4 py-2 text-xs font-semibold text-info-fg transition-colors hover:bg-card disabled:opacity-60"
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-brand/35 bg-brand-soft/75 px-4 py-2 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft disabled:opacity-60"
               >
                 {aiStatus === "loading" ? (
                   <>
                     <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
-                    <span>Evaluando con Gemini 2.5 Flash…</span>
+                    <span>Evaluando con Gemini…</span>
                   </>
                 ) : (
                   <>
                     <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>Evaluar con Gemini B2</span>
+                    <span>Evaluar con Gemini</span>
                   </>
                 )}
               </button>
@@ -346,21 +345,21 @@ function WritingTaskCard({
               <button
                 type="button"
                 onClick={() => onOpenSettings?.()}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong bg-muted px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-canvas"
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
               >
                 <KeyRound className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
-                <span>Evaluar con Gemini B2 (configurar API Key)</span>
+                <span>Evaluar con Gemini (configurar clave)</span>
               </button>
             )}
 
             {copyStatus === "copied" ? (
               <output className="text-xs font-semibold text-ok-fg">
-                Prompt estructurado copiado al portapapeles. Pégalo en ChatGPT, Claude o Gemini.
+                Listo para pegar en ChatGPT, Claude o Gemini.
               </output>
             ) : null}
             {copyStatus === "error" ? (
               <p role="alert" className="text-xs font-semibold text-err-fg">
-                Tu navegador bloqueó el acceso directo al portapapeles.
+                No se pudo copiar al portapapeles desde este navegador.
               </p>
             ) : null}
           </div>
@@ -368,7 +367,7 @@ function WritingTaskCard({
           {aiStatus === "error" && aiError ? (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-xl border border-err-border/70 bg-err-bg p-3.5 text-xs font-medium text-err-fg"
+              className="flex items-start gap-2 rounded-xl border border-err-border/45 bg-err-bg p-3.5 text-xs font-medium text-err-fg"
             >
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{aiError}</span>
@@ -377,13 +376,11 @@ function WritingTaskCard({
 
           {/* Reporte estructurado de Gemini */}
           {evaluation ? (
-            <div className="space-y-3 rounded-xl border border-info-border/50 bg-muted/60 p-4">
+            <div className="space-y-3 rounded-2xl border border-brand/25 bg-brand-soft/30 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Bot className="h-4 w-4 text-brand" aria-hidden="true" />
-                  <h4 className="text-sm font-bold text-ink">
-                    Dictamen Diagnóstico Gemini iTEP Writing
-                  </h4>
+                  <h4 className="text-sm font-bold text-ink">Comentarios de Gemini</h4>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge
@@ -400,7 +397,7 @@ function WritingTaskCard({
 
               {evaluation.strengthsEs.length > 0 ? (
                 <div>
-                  <p className="text-xs font-bold text-ok-fg">Fortalezas detectadas:</p>
+                  <p className="text-xs font-bold text-ok-fg">Puntos fuertes:</p>
                   <ul className="mt-1 list-disc space-y-1 pl-5 text-xs text-ink">
                     {evaluation.strengthsEs.map((s) => (
                       <li key={`${task.id}-str-${s}`}>{s}</li>
@@ -411,14 +408,12 @@ function WritingTaskCard({
 
               {evaluation.grammarCorrections.length > 0 ? (
                 <div>
-                  <p className="text-xs font-bold text-err-fg">
-                    Correcciones gramaticales y ortográficas:
-                  </p>
+                  <p className="text-xs font-bold text-err-fg">Correcciones sugeridas:</p>
                   <div className="mt-1.5 space-y-2">
                     {evaluation.grammarCorrections.map((corr) => (
                       <div
                         key={`${task.id}-corr-${corr.original}-${corr.corrected}`}
-                        className="rounded-lg border border-line bg-card p-2.5 text-xs"
+                        className="rounded-xl border border-line/80 bg-card p-3 text-xs"
                       >
                         <p>
                           <span lang="en" className="line-through text-err-fg">
@@ -438,9 +433,7 @@ function WritingTaskCard({
 
               {evaluation.vocabularyUpgradesB2.length > 0 ? (
                 <div>
-                  <p className="text-xs font-bold text-info-fg">
-                    Mejoras léxicas y sintácticas B2:
-                  </p>
+                  <p className="text-xs font-bold text-info-fg">Mejoras para nivel B2:</p>
                   <ul className="mt-1 list-disc space-y-1 pl-5 text-xs text-ink">
                     {evaluation.vocabularyUpgradesB2.map((up) => (
                       <li key={`${task.id}-up-${up}`}>{up}</li>
@@ -452,9 +445,9 @@ function WritingTaskCard({
           ) : null}
 
           {/* Checklist de autoevaluación B2 */}
-          <div className="rounded-xl border border-line bg-canvas p-4">
-            <h4 className="text-xs font-bold uppercase tracking-wide text-ink">
-              Rúbrica de autoverificación B2 antes de cerrar la tarea
+          <div className="rounded-2xl bg-muted/40 p-4">
+            <h4 className="text-xs font-semibold uppercase tracking-wide text-ink">
+              Lista de revisión antes de terminar
             </h4>
             <div className="mt-2.5 space-y-2">
               {task.b2RubricChecklistEs.map((criterion, idx) => {
@@ -487,16 +480,16 @@ function WritingTaskCard({
           </div>
 
           {/* Respuesta modelo B2 desplegable */}
-          <details className="rounded-xl border border-line bg-muted/50 p-4">
-            <summary className="cursor-pointer text-xs font-bold text-ink">
+          <details className="rounded-2xl border border-line/80 bg-muted/35 p-4">
+            <summary className="cursor-pointer text-xs font-semibold text-ink">
               <span className="inline-flex items-center gap-2">
                 <FileText className="h-4 w-4 text-brand" aria-hidden="true" />
-                <span>Ver respuesta modelo calibrada MCER B2 ({modelWordCount} palabras)</span>
+                <span>Ver respuesta modelo B2 ({modelWordCount} palabras)</span>
               </span>
             </summary>
             <div
               lang="en"
-              className="mt-3 whitespace-pre-line rounded-lg border border-line bg-card p-4 text-sm leading-relaxed text-ink"
+              className="mt-3 whitespace-pre-line rounded-xl border border-line/80 bg-card p-4 text-sm leading-relaxed text-ink"
             >
               {task.modelAnswerB2}
             </div>

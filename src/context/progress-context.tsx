@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import type { CloudSyncState } from "@/context/auth-context.tsx";
+import { type CloudSyncState, isSupabaseAuthError } from "@/context/auth-context.tsx";
 import { computeNextSrsRecord } from "@/lib/srs.ts";
 import {
   buildScopedProgressStorageKey,
@@ -40,6 +40,7 @@ import {
 
 const ALL_SKILLS: readonly ItepSkill[] = ["grammar", "listening", "reading", "writing", "speaking"];
 const MAX_BACKUP_JSON_BYTES = 2 * 1024 * 1024;
+const CLOUD_SYNC_DEBOUNCE_MS = 1_200;
 
 export type BackupImportResult =
   | { readonly ok: true; readonly messageEs: string }
@@ -50,8 +51,10 @@ export interface ProgressProviderProps {
   readonly initialProgress: UserProgress;
   readonly hasUnsyncedLocalChangesOnBoot: boolean;
   readonly recoveredFromCorruption: boolean;
-  readonly decryptedGeminiApiKey: string | null;
+  readonly freezeCloudWritesOnBoot: boolean;
   readonly onCloudSyncStateChange: (state: CloudSyncState) => void;
+  readonly onRegisterBeforeSignOutFlusher: (flusher: (() => Promise<void>) | null) => void;
+  readonly onUnauthorizedSession: () => void;
   readonly children: ReactNode;
 }
 
@@ -94,8 +97,10 @@ export function ProgressProvider({
   initialProgress,
   hasUnsyncedLocalChangesOnBoot,
   recoveredFromCorruption,
-  decryptedGeminiApiKey,
+  freezeCloudWritesOnBoot,
   onCloudSyncStateChange,
+  onRegisterBeforeSignOutFlusher,
+  onUnauthorizedSession,
   children,
 }: ProgressProviderProps) {
   const [baseProgress, setBaseProgress] = useState<UserProgress>(() =>
@@ -105,95 +110,202 @@ export function ProgressProvider({
     () => loadLegacyAnonymousProgress() !== null,
   );
 
+  const baseProgressRef = useRef<UserProgress>(baseProgress);
+  baseProgressRef.current = baseProgress;
+
   const lastSyncedAtRef = useRef<number>(hasUnsyncedLocalChangesOnBoot ? 0 : Date.now());
+  const freezeCloudWritesRef = useRef<boolean>(freezeCloudWritesOnBoot);
   const pendingCloudSyncRef = useRef<{
     readonly payload: UserProgress;
     readonly updatedAtMs: number;
   } | null>(null);
+  const syncTimerRef = useRef<number | null>(null);
   const syncInFlightRef = useRef<boolean>(false);
+  const activeFlushPromiseRef = useRef<Promise<void> | null>(null);
   const isMountedRef = useRef<boolean>(true);
 
   useEffect(() => {
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
+      if (syncTimerRef.current !== null && typeof window !== "undefined") {
+        window.clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = null;
+      }
     };
   }, []);
 
-  const flushCloudQueue = useCallback(async () => {
-    if (syncInFlightRef.current) {
+  const flushCloudQueue = useCallback(async (): Promise<void> => {
+    if (syncTimerRef.current !== null && typeof window !== "undefined") {
+      window.clearTimeout(syncTimerRef.current);
+      syncTimerRef.current = null;
+    }
+
+    if (freezeCloudWritesRef.current) {
       return;
     }
-    syncInFlightRef.current = true;
-    if (isMountedRef.current) {
-      onCloudSyncStateChange("syncing");
-    }
 
-    try {
-      while (pendingCloudSyncRef.current !== null) {
-        const currentBatch = pendingCloudSyncRef.current;
-        pendingCloudSyncRef.current = null;
-
-        const { error } = await supabase.from("user_study_progress").upsert(
-          {
-            user_id: userId,
-            schema_version: 1,
-            progress_payload: currentBatch.payload,
-          },
-          { onConflict: "user_id" },
-        );
-
-        if (error) {
-          if (isMountedRef.current) {
-            onCloudSyncStateChange("offline");
-          }
-          break;
-        }
-
-        lastSyncedAtRef.current = currentBatch.updatedAtMs;
-        if (pendingCloudSyncRef.current === null) {
-          saveScopedUserProgressCache(userId, currentBatch.payload, {
-            updatedAtMs: currentBatch.updatedAtMs,
-            syncedAtMs: currentBatch.updatedAtMs,
-          });
-          if (isMountedRef.current) {
-            onCloudSyncStateChange("synced");
-          }
-        }
+    if (syncInFlightRef.current) {
+      if (activeFlushPromiseRef.current) {
+        await activeFlushPromiseRef.current;
       }
-    } finally {
-      syncInFlightRef.current = false;
+      if (pendingCloudSyncRef.current === null || syncInFlightRef.current) {
+        return;
+      }
     }
-  }, [onCloudSyncStateChange, userId]);
 
-  const enqueueCloudPersistence = useCallback(
-    (sanitizedNext: UserProgress, updatedAtMs: number) => {
+    if (pendingCloudSyncRef.current === null) {
+      return;
+    }
+
+    const run = async () => {
+      syncInFlightRef.current = true;
+      if (isMountedRef.current) {
+        onCloudSyncStateChange("syncing");
+      }
+
+      try {
+        while (pendingCloudSyncRef.current !== null) {
+          const currentBatch = pendingCloudSyncRef.current;
+          pendingCloudSyncRef.current = null;
+
+          const { error } = await supabase.from("user_study_progress").upsert(
+            {
+              user_id: userId,
+              schema_version: 1,
+              progress_payload: currentBatch.payload,
+            },
+            { onConflict: "user_id" },
+          );
+
+          if (error) {
+            if (isSupabaseAuthError(error)) {
+              onUnauthorizedSession();
+              break;
+            }
+            // Retain failed batch so connectivity recovery or next mutation does not lose it
+            if (pendingCloudSyncRef.current === null) {
+              pendingCloudSyncRef.current = currentBatch;
+            }
+            if (isMountedRef.current) {
+              onCloudSyncStateChange("offline");
+            }
+            break;
+          }
+
+          lastSyncedAtRef.current = currentBatch.updatedAtMs;
+          if (pendingCloudSyncRef.current === null) {
+            saveScopedUserProgressCache(userId, currentBatch.payload, {
+              updatedAtMs: currentBatch.updatedAtMs,
+              syncedAtMs: currentBatch.updatedAtMs,
+            });
+            if (isMountedRef.current) {
+              onCloudSyncStateChange("synced");
+            }
+          }
+        }
+      } finally {
+        syncInFlightRef.current = false;
+        activeFlushPromiseRef.current = null;
+      }
+    };
+
+    const promise = run();
+    activeFlushPromiseRef.current = promise;
+    await promise;
+  }, [onCloudSyncStateChange, onUnauthorizedSession, userId]);
+
+  useEffect(() => {
+    onRegisterBeforeSignOutFlusher(flushCloudQueue);
+    return () => {
+      onRegisterBeforeSignOutFlusher(null);
+    };
+  }, [flushCloudQueue, onRegisterBeforeSignOutFlusher]);
+
+  const scheduleCloudPersistence = useCallback(
+    (sanitizedNext: UserProgress, updatedAtMs: number, immediate: boolean) => {
       saveScopedUserProgressCache(userId, sanitizedNext, {
         updatedAtMs,
         syncedAtMs: lastSyncedAtRef.current,
       });
+
+      if (freezeCloudWritesRef.current) {
+        return;
+      }
+
       pendingCloudSyncRef.current = { payload: sanitizedNext, updatedAtMs };
-      void flushCloudQueue();
+
+      if (typeof window === "undefined") {
+        void flushCloudQueue();
+        return;
+      }
+
+      if (syncTimerRef.current !== null) {
+        window.clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = null;
+      }
+
+      if (immediate) {
+        void flushCloudQueue();
+      } else {
+        syncTimerRef.current = window.setTimeout(() => {
+          syncTimerRef.current = null;
+          void flushCloudQueue();
+        }, CLOUD_SYNC_DEBOUNCE_MS);
+      }
     },
     [flushCloudQueue, userId],
   );
 
   useEffect(() => {
-    if (hasUnsyncedLocalChangesOnBoot) {
-      enqueueCloudPersistence(sanitizeProgressForPersistence(initialProgress), Date.now());
+    if (hasUnsyncedLocalChangesOnBoot && !freezeCloudWritesRef.current) {
+      scheduleCloudPersistence(sanitizeProgressForPersistence(initialProgress), Date.now(), true);
     }
-  }, [enqueueCloudPersistence, hasUnsyncedLocalChangesOnBoot, initialProgress]);
+  }, [hasUnsyncedLocalChangesOnBoot, initialProgress, scheduleCloudPersistence]);
 
+  // Retry failed/offline queue on network reconnection and flush pending debounced edits on tab hide
+  useEffect(() => {
+    if (typeof window === "undefined") {
+      return;
+    }
+
+    const handleOnline = () => {
+      if (pendingCloudSyncRef.current !== null) {
+        void flushCloudQueue();
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "hidden" && pendingCloudSyncRef.current !== null) {
+        void flushCloudQueue();
+      }
+    };
+
+    const handlePageHide = () => {
+      if (pendingCloudSyncRef.current !== null) {
+        void flushCloudQueue();
+      }
+    };
+
+    window.addEventListener("online", handleOnline);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("pagehide", handlePageHide);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("pagehide", handlePageHide);
+    };
+  }, [flushCloudQueue]);
+
+  // Pure update outside React state updater (StrictMode-safe, zero duplicate side-effects)
   const commitUpdate = useCallback(
-    (updater: (prev: UserProgress) => UserProgress) => {
-      setBaseProgress((prev) => {
-        const sanitizedNext = sanitizeProgressForPersistence(updater(prev));
-        const nowMs = Date.now();
-        enqueueCloudPersistence(sanitizedNext, nowMs);
-        return sanitizedNext;
-      });
+    (updater: (prev: UserProgress) => UserProgress, immediate = true) => {
+      const sanitizedNext = sanitizeProgressForPersistence(updater(baseProgressRef.current));
+      baseProgressRef.current = sanitizedNext;
+      setBaseProgress(sanitizedNext);
+      scheduleCloudPersistence(sanitizedNext, Date.now(), immediate);
     },
-    [enqueueCloudPersistence],
+    [scheduleCloudPersistence],
   );
 
   useEffect(() => {
@@ -204,6 +316,8 @@ export function ProgressProvider({
     const handleStorage = (event: StorageEvent) => {
       if (event.key === scopedKey) {
         const reloaded = loadScopedUserProgressCache(userId);
+        baseProgressRef.current = reloaded.progress;
+        lastSyncedAtRef.current = Math.max(lastSyncedAtRef.current, reloaded.syncedAtMs);
         setBaseProgress(reloaded.progress);
       }
     };
@@ -213,18 +327,7 @@ export function ProgressProvider({
     };
   }, [userId]);
 
-  const progress: UserProgress = useMemo(
-    () => ({
-      ...baseProgress,
-      settings:
-        decryptedGeminiApiKey && decryptedGeminiApiKey.trim().length > 0
-          ? { geminiApiKey: decryptedGeminiApiKey.trim() }
-          : {},
-    }),
-    [baseProgress, decryptedGeminiApiKey],
-  );
-
-  const summary = useMemo(() => summarizeProgressState(progress), [progress]);
+  const summary = useMemo(() => summarizeProgressState(baseProgress), [baseProgress]);
 
   const getDayStatus = useCallback(
     (dayNumber: number): StudyStatus => baseProgress.dayStatuses[String(dayNumber)] ?? "pending",
@@ -331,6 +434,9 @@ export function ProgressProvider({
       if (!trimmed) {
         return;
       }
+      if (baseProgressRef.current.playedAudioIds.includes(trimmed)) {
+        return;
+      }
       commitUpdate((prev) => {
         if (prev.playedAudioIds.includes(trimmed)) {
           return prev;
@@ -344,28 +450,35 @@ export function ProgressProvider({
     [commitUpdate],
   );
 
+  // Debounced cloud sync for high-frequency text typing; immediate localStorage cache
   const saveWritingDraft = useCallback(
     (draft: WritingDraft) => {
-      commitUpdate((prev) => ({
-        ...prev,
-        writingDrafts: {
-          ...prev.writingDrafts,
-          [draft.taskId]: draft,
-        },
-      }));
+      commitUpdate(
+        (prev) => ({
+          ...prev,
+          writingDrafts: {
+            ...prev.writingDrafts,
+            [draft.taskId]: draft,
+          },
+        }),
+        false,
+      );
     },
     [commitUpdate],
   );
 
   const saveSpeakingSelfScore = useCallback(
     (score: SpeakingSelfScore) => {
-      commitUpdate((prev) => ({
-        ...prev,
-        speakingSelfScores: {
-          ...prev.speakingSelfScores,
-          [score.taskId]: score,
-        },
-      }));
+      commitUpdate(
+        (prev) => ({
+          ...prev,
+          speakingSelfScores: {
+            ...prev.speakingSelfScores,
+            [score.taskId]: score,
+          },
+        }),
+        false,
+      );
     },
     [commitUpdate],
   );
@@ -473,11 +586,12 @@ export function ProgressProvider({
 
   const importBackupJsonText = useCallback(
     (rawJson: string): BackupImportResult => {
-      if (rawJson.length > MAX_BACKUP_JSON_BYTES) {
+      const utf8ByteLength = new TextEncoder().encode(rawJson).byteLength;
+      if (utf8ByteLength > MAX_BACKUP_JSON_BYTES) {
         return {
           ok: false,
           errorEs:
-            "El archivo supera el límite máximo permitido de 2 MB para respaldos JSON de Road to B2.",
+            "El archivo supera el límite máximo permitido de 2 MB (UTF-8) para respaldos JSON de Road to B2.",
         };
       }
 
@@ -504,14 +618,16 @@ export function ProgressProvider({
       }
 
       const sanitized = sanitizeProgressForPersistence(validated.data);
+      freezeCloudWritesRef.current = false;
+      baseProgressRef.current = sanitized;
       setBaseProgress(sanitized);
-      enqueueCloudPersistence(sanitized, Date.now());
+      scheduleCloudPersistence(sanitized, Date.now(), true);
       return {
         ok: true,
         messageEs: "Respaldo restaurado correctamente. Todo tu progreso ha sido sincronizado.",
       };
     },
-    [enqueueCloudPersistence],
+    [scheduleCloudPersistence],
   );
 
   const importLegacyBrowserProgress = useCallback((): BackupImportResult => {
@@ -524,8 +640,10 @@ export function ProgressProvider({
       };
     }
 
+    freezeCloudWritesRef.current = false;
+    baseProgressRef.current = legacy;
     setBaseProgress(legacy);
-    enqueueCloudPersistence(legacy, Date.now());
+    scheduleCloudPersistence(legacy, Date.now(), true);
     clearLegacyAnonymousProgress();
     setHasLegacyBrowserProgress(false);
 
@@ -533,17 +651,19 @@ export function ProgressProvider({
       ok: true,
       messageEs: "Tu progreso local anterior fue vinculado a tu cuenta y sincronizado en la nube.",
     };
-  }, [enqueueCloudPersistence]);
+  }, [scheduleCloudPersistence]);
 
   const resetAllProgress = useCallback(() => {
     const fresh = createInitialUserProgress();
+    freezeCloudWritesRef.current = false;
+    baseProgressRef.current = fresh;
     setBaseProgress(fresh);
-    enqueueCloudPersistence(fresh, Date.now());
-  }, [enqueueCloudPersistence]);
+    scheduleCloudPersistence(fresh, Date.now(), true);
+  }, [scheduleCloudPersistence]);
 
   const contextValue: ProgressContextValue = useMemo(
     () => ({
-      progress,
+      progress: baseProgress,
       summary,
       recoveredFromCorruption,
       hasLegacyBrowserProgress,
@@ -571,6 +691,7 @@ export function ProgressProvider({
     }),
     [
       addCustomVocabularyItem,
+      baseProgress,
       deleteCustomVocabularyItem,
       exportBackupJson,
       getDayStatus,
@@ -582,7 +703,6 @@ export function ProgressProvider({
       importLegacyBrowserProgress,
       isAudioPlayed,
       markAudioPlayed,
-      progress,
       recordMockAttempt,
       recordVocabularySrsReview,
       recoveredFromCorruption,

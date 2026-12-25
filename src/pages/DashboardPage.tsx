@@ -29,19 +29,16 @@ const SPRINT_METADATA: Readonly<
   Record<1 | 2 | 3, { readonly title: string; readonly descriptionEs: string }>
 > = {
   1: {
-    title: "Sprint 1 (Días 1–5) · Arquitectura Sintáctica B2 y Precisión Académica",
-    descriptionEs:
-      "Cláusulas complejas, voz pasiva institucional, condicionales irreales e inversión sintáctica.",
+    title: "Etapa 1 · Días 1 al 5",
+    descriptionEs: "Bases sólidas de nivel B2: estructuras clave, voz pasiva y conectores.",
   },
   2: {
-    title: "Sprint 2 (Días 6–10) · Resistencia Analítica y Simulacro Intermedio #1",
-    descriptionEs:
-      "Participios, colocaciones, inferencia lectora y Simulacro Oficial de 80 min en el Día 8.",
+    title: "Etapa 2 · Días 6 al 10",
+    descriptionEs: "Ritmo real de examen, lectura ágil y primer simulacro completo en el Día 8.",
   },
   3: {
-    title: "Sprint 3 (Días 11–15) · Refinamiento Quirúrgico, Simulacro Final #2 y Meta Segura",
-    descriptionEs:
-      "Oraciones hendidas, velocidad extrema y validación >= 3.8 en el Simulacro Oficial del Día 14.",
+    title: "Etapa 3 · Días 11 al 15",
+    descriptionEs: "Ajuste final de precisión y simulacro definitivo de 80 min en el Día 14.",
   },
 };
 
@@ -171,24 +168,24 @@ export function DashboardPage() {
         key={day.dayNumber}
         aria-labelledby={headingId}
         className={cn(
-          "flex min-w-0 flex-col justify-between rounded-xl border bg-card p-3 shadow-xs transition-colors",
+          "ocean-card-interactive flex min-w-0 flex-col justify-between rounded-2xl p-3",
           day.isMockExamDay
-            ? "border-brand/70"
+            ? "border-brand/50"
             : isRecommended
-              ? "border-line-strong"
-              : "border-line",
+              ? "border-brand/60 ring-1 ring-brand/20"
+              : "",
         )}
       >
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-1">
-            <div className="flex items-center gap-1">
-              <span className="inline-flex items-center rounded-md bg-brand px-2 py-0.5 text-[11px] font-bold tabular-nums text-on-brand">
-                Día {day.dayNumber}
-              </span>
-              <Badge variant="default" className="px-1.5 py-0.5 text-[10px]">
-                {day.cefrLevel}
-              </Badge>
-            </div>
+          <div className="flex items-center justify-between gap-1.5">
+            <span
+              className={cn(
+                "inline-flex items-center rounded-lg px-2 py-0.5 text-[11px] font-bold tabular-nums",
+                isRecommended ? "bg-brand text-on-brand" : "bg-brand-soft text-brand",
+              )}
+            >
+              Día {day.dayNumber}
+            </span>
             <span className="inline-flex items-center gap-0.5 text-[11px] font-medium tabular-nums text-ink-muted">
               <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
               <span>{day.estimatedMinutes} min</span>
@@ -196,7 +193,7 @@ export function DashboardPage() {
           </div>
 
           {day.isMockExamDay ? (
-            <div className="mt-1.5">
+            <div className="mt-2">
               <Badge variant="warning" className="w-full justify-center px-1.5 py-0.5 text-[10px]">
                 <Timer className="h-3 w-3 shrink-0" aria-hidden="true" />
                 <span>Simulacro 80 min</span>
@@ -207,13 +204,13 @@ export function DashboardPage() {
           <h3
             id={headingId}
             lang="en"
-            className="mt-2 line-clamp-3 text-xs font-bold leading-snug text-ink"
+            className="mt-2.5 line-clamp-3 text-xs font-semibold leading-snug text-ink"
           >
             {day.title}
           </h3>
         </div>
 
-        <div className="mt-2.5 space-y-2 border-t border-line pt-2.5">
+        <div className="mt-3 space-y-2 border-t border-line/70 pt-2.5">
           {/* 5 indicadores G / L / R / W / S accesibles (icono + código + etiqueta SR) */}
           <div className="grid grid-cols-5 gap-1">
             {ITEP_SKILLS_META.map((sk) => {
@@ -224,7 +221,7 @@ export function DashboardPage() {
                 <div
                   key={sk.skill}
                   className={cn(
-                    "flex flex-col items-center justify-center gap-0.5 rounded-md border py-1 text-[10px] font-bold leading-none",
+                    "flex flex-col items-center justify-center gap-0.5 rounded-lg border py-1 text-[10px] font-semibold leading-none",
                     stMeta.pillClassName,
                   )}
                 >
@@ -248,16 +245,20 @@ export function DashboardPage() {
           <div className="flex flex-col gap-1.5">
             <a
               href={`#/day/${day.dayNumber}`}
-              className="inline-flex min-h-9 w-full items-center justify-center gap-1 rounded-lg bg-brand px-2.5 py-1.5 text-[11px] font-semibold text-on-brand transition-colors hover:bg-brand-hover"
+              className={cn(
+                "inline-flex min-h-9 w-full items-center justify-center rounded-xl px-2 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors",
+                isRecommended
+                  ? "ocean-primary-btn"
+                  : "border border-brand/25 bg-brand-soft/65 text-brand hover:bg-brand hover:text-on-brand",
+              )}
             >
               <span>Estudiar Día {day.dayNumber}</span>
-              <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
             </a>
 
             {day.isMockExamDay && day.mockExamId ? (
               <a
                 href={`#/mock/${day.mockExamId}`}
-                className="inline-flex min-h-8 w-full items-center justify-center gap-1 rounded-lg border border-brand bg-info-bg px-2 py-1 text-[11px] font-semibold text-info-fg transition-colors hover:bg-card"
+                className="inline-flex min-h-8 w-full items-center justify-center gap-1 rounded-lg border border-line bg-card px-2 py-1 text-[11px] font-semibold whitespace-nowrap text-ink transition-colors hover:border-brand/40 hover:text-brand"
               >
                 <Timer className="h-3 w-3 shrink-0" aria-hidden="true" />
                 <span>Abrir Simulacro</span>
@@ -270,76 +271,67 @@ export function DashboardPage() {
   };
 
   return (
-    <div className="space-y-5">
-      {/* Encabezado Compacto de Página */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+    <div className="space-y-7">
+      {/* Encabezado sereno y claro */}
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-line/80 pb-5">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="default">Bootcamp Intensivo 15 Días</Badge>
-            <Badge variant="success">
-              Meta Personal B2 &gt;= {(profile?.targetItepScore ?? 3.8).toFixed(1)} / 6.0
-            </Badge>
-            {profile ? (
-              <Badge variant="neutral">
-                Base {profile.currentCefr} · {profile.dailyGoalMinutes} min/día
-              </Badge>
-            ) : null}
-            {daysUntilExam !== null ? (
-              <Badge variant={daysUntilExam <= 5 ? "warning" : "default"} className="tabular-nums">
-                {daysUntilExam > 0
-                  ? `Examen en ${daysUntilExam} días (${profile?.examDate})`
-                  : daysUntilExam === 0
-                    ? "Examen hoy"
-                    : `Fecha objetivo: ${profile?.examDate}`}
-              </Badge>
-            ) : null}
-          </div>
-          <h1 className="mt-2 text-xl font-bold tracking-tight text-ink sm:text-2xl">
-            Panel Estratégico Road to B2
+          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            {profile ? `Hola, ${profile.displayName}` : "Tu plan Road to B2"}
           </h1>
+          <p className="mt-1.5 text-sm text-ink-muted">
+            Plan intensivo de 15 días para{" "}
+            <span lang="en" className="font-medium text-ink">
+              iTEP Academic-Plus
+            </span>
+            {profile?.bioGoal.trim() ? ` · ${profile.bioGoal}` : ""}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="success" className="tabular-nums">
+            Meta {(profile?.targetItepScore ?? 3.8).toFixed(1)} / 6.0
+          </Badge>
           {profile ? (
-            <p className="mt-1 text-xs font-medium text-ink-muted">
-              Hola, <strong className="text-ink">{profile.displayName}</strong>
-              {profile.bioGoal.trim().length > 0 ? ` · Objetivo: ${profile.bioGoal}` : ""}
-            </p>
+            <Badge variant="neutral" className="tabular-nums">
+              Nivel {profile.currentCefr} · {profile.dailyGoalMinutes} min/día
+            </Badge>
+          ) : null}
+          {daysUntilExam !== null ? (
+            <Badge variant={daysUntilExam <= 5 ? "warning" : "default"} className="tabular-nums">
+              {daysUntilExam > 0
+                ? `Examen en ${daysUntilExam} días`
+                : daysUntilExam === 0
+                  ? "Examen hoy"
+                  : `Fecha: ${profile?.examDate}`}
+            </Badge>
           ) : null}
         </div>
-        <p className="max-w-[52ch] text-xs leading-relaxed text-ink-muted">
-          Entrenamiento diario de 120 a 160 min en las 5 secciones oficiales: Grammar (10m),
-          Listening toma única (20m), Reading (20m), Writing sin corrector (25m) y Speaking (5m).
-        </p>
       </header>
 
       {/* Arquitectura Bento Grid Asimétrica: Columna Principal (8) + Rail Derecho (4) */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-7 lg:grid-cols-12">
         {/* ================================================================= */}
         {/* COLUMNA PRINCIPAL IZQUIERDA (lg:col-span-8)                       */}
         {/* ================================================================= */}
-        <div className="min-w-0 space-y-6 lg:col-span-8">
+        <div className="min-w-0 space-y-7 lg:col-span-8">
           {/* Tarjeta Hero Superior: Siguiente Sesión Recomendada */}
           {heroDay ? (
             <article
               aria-labelledby="hero-next-session-heading"
-              className="rounded-2xl border border-brand/50 bg-card p-5 shadow-xs sm:p-6"
+              className="ocean-feature-band rounded-3xl p-6"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="default">
-                    <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    <span>
-                      {allDaysMastered
-                        ? "Bootcamp Completado · Repaso"
-                        : "Siguiente Sesión Recomendada"}
-                    </span>
-                  </Badge>
-                  <span className="inline-flex items-center rounded-lg bg-brand px-2.5 py-1 text-xs font-bold tabular-nums text-on-brand">
-                    Día {heroDay.dayNumber}
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-xs font-semibold text-on-brand">
+                    <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{allDaysMastered ? "Plan completado · Repaso" : "Siguiente sesión"}</span>
                   </span>
-                  <Badge variant="default">{heroDay.cefrLevel}</Badge>
-                  <Badge variant="neutral" className="tabular-nums">
-                    <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    <span>{heroDay.estimatedMinutes} min</span>
-                  </Badge>
+                  <span className="text-xs font-semibold tabular-nums text-brand">
+                    Día {heroDay.dayNumber} de 15
+                  </span>
+                  <span className="text-xs text-ink-muted tabular-nums">
+                    · {heroDay.estimatedMinutes} min
+                  </span>
                   {heroDay.isMockExamDay ? <Badge variant="warning">Simulacro 80 min</Badge> : null}
                 </div>
 
@@ -347,11 +339,11 @@ export function DashboardPage() {
               </div>
 
               <div className="mt-4 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-                <div className="min-w-0 max-w-[60ch]">
+                <div className="min-w-0 max-w-[58ch]">
                   <h2
                     id="hero-next-session-heading"
                     lang="en"
-                    className="text-lg font-bold leading-snug text-ink sm:text-xl"
+                    className="text-xl font-bold leading-snug text-ink sm:text-2xl"
                   >
                     {heroDay.title}
                   </h2>
@@ -363,7 +355,7 @@ export function DashboardPage() {
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
                   <a
                     href={`#/day/${heroDay.dayNumber}`}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand shadow-xs transition-colors hover:bg-brand-hover"
+                    className="ocean-primary-btn inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold"
                   >
                     <span>Continuar Día {heroDay.dayNumber}</span>
                     <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -372,21 +364,21 @@ export function DashboardPage() {
                   {heroDay.isMockExamDay && heroDay.mockExamId ? (
                     <a
                       href={`#/mock/${heroDay.mockExamId}`}
-                      className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-brand bg-info-bg px-4 py-2.5 text-xs font-semibold text-info-fg transition-colors hover:bg-card"
+                      className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-brand/35 bg-card px-4 py-2.5 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft/50"
                     >
                       <Timer className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>Iniciar Simulacro 80m</span>
+                      <span>Iniciar Simulacro</span>
                     </a>
                   ) : null}
                 </div>
               </div>
 
               {/* Estado detallado de las 5 secciones del día recomendado */}
-              <div className="mt-5 border-t border-line pt-4">
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
-                  Estado de las 5 secciones oficiales (Día {heroDay.dayNumber}):
+              <div className="mt-5 border-t border-line/70 pt-4">
+                <span className="text-xs font-semibold text-ink-muted">
+                  Secciones del Día {heroDay.dayNumber}
                 </span>
-                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5">
+                <div className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-5">
                   {ITEP_SKILLS_META.map((sk) => {
                     const st = getSectionStatus(heroDay.dayNumber, sk.skill);
                     const stMeta = STUDY_STATUS_META[st];
@@ -395,11 +387,11 @@ export function DashboardPage() {
                       <div
                         key={sk.skill}
                         className={cn(
-                          "flex items-center justify-between gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold",
+                          "flex items-center justify-between gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium",
                           stMeta.pillClassName,
                         )}
                       >
-                        <span className="inline-flex items-center gap-1.5">
+                        <span className="inline-flex items-center gap-1.5 font-semibold">
                           <StIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           <span lang="en">{sk.shortCode}</span>
                         </span>
@@ -412,8 +404,8 @@ export function DashboardPage() {
             </article>
           ) : null}
 
-          {/* Mapa Completo de 15 Días (3 filas horizontales de 5 tarjetas por Sprint) */}
-          <div className="space-y-5">
+          {/* Mapa Completo de 15 Días (3 etapas de 5 días) */}
+          <div className="space-y-6">
             {sprints.map((sprintNum) => {
               const sprintInfo = SPRINT_METADATA[sprintNum];
               const sprintDays = days.filter((d) => d.sprintNumber === sprintNum);
@@ -422,10 +414,10 @@ export function DashboardPage() {
               ).length;
 
               return (
-                <section key={sprintNum} className="space-y-3">
-                  <div className="flex flex-wrap items-end justify-between gap-2 border-b border-line pb-2">
+                <section key={sprintNum} className="space-y-3.5">
+                  <div className="flex flex-wrap items-end justify-between gap-2">
                     <div className="min-w-0">
-                      <h2 className="text-sm font-bold tracking-tight text-ink sm:text-base">
+                      <h2 className="text-base font-bold tracking-tight text-ink">
                         {sprintInfo.title}
                       </h2>
                       <p className="mt-0.5 text-xs text-ink-muted">{sprintInfo.descriptionEs}</p>
@@ -434,11 +426,11 @@ export function DashboardPage() {
                       variant={sprintMastered === sprintDays.length ? "success" : "neutral"}
                       className="tabular-nums"
                     >
-                      {sprintMastered} / {sprintDays.length} días dominados
+                      {sprintMastered} / {sprintDays.length} días
                     </Badge>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
                     {sprintDays.map((day) => renderCompactDayCard(day))}
                   </div>
                 </section>
@@ -454,23 +446,15 @@ export function DashboardPage() {
           aria-label="Progreso global y módulos complementarios"
           className="min-w-0 space-y-4 lg:col-span-4 lg:sticky lg:top-24"
         >
-          {/* Card 1 — Progreso Global B2 (Cuadrícula compacta 2x2) */}
-          <article className="rounded-2xl border border-line bg-card p-4 shadow-xs">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-bold text-ink">Progreso Global B2</h2>
-              <Badge variant="success" className="tabular-nums">
-                Meta &gt;= 3.5
-              </Badge>
-            </div>
+          {/* Card 1 — Progreso Global */}
+          <article className="ocean-card rounded-2xl p-5">
+            <h2 className="text-sm font-bold text-ink">Tu progreso general</h2>
 
-            <div className="mt-3 grid grid-cols-2 gap-2.5">
-              <div className="min-w-0 rounded-xl border border-line bg-muted/60 p-3">
-                <div className="flex items-start gap-1.5 text-[10px] font-bold uppercase leading-tight tracking-wide text-ink-muted">
-                  <BookOpenCheck
-                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand"
-                    aria-hidden="true"
-                  />
-                  <span>Días B2 Dominados</span>
+            <div className="mt-3.5 grid grid-cols-2 gap-2.5">
+              <div className="min-w-0 rounded-xl bg-muted/55 p-3">
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-ink-muted">
+                  <BookOpenCheck className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+                  <span>Días</span>
                 </div>
                 <p className="mt-1.5 text-xl font-bold tabular-nums text-ink">
                   {metrics.masteredDays} / 15
@@ -479,18 +463,17 @@ export function DashboardPage() {
                   value={metrics.masteredDays}
                   max={15}
                   aria-label="Progreso de días dominados"
-                  className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full"
+                  className="mt-2 h-1.5 w-full"
                 />
-                <p className="mt-1 text-[11px] leading-snug tabular-nums text-ink-muted">
-                  {metrics.inReviewDays} en repaso ·{" "}
-                  {15 - metrics.masteredDays - metrics.inReviewDays} pendientes
+                <p className="mt-1.5 text-[11px] tabular-nums text-ink-muted">
+                  {metrics.inReviewDays} en repaso
                 </p>
               </div>
 
-              <div className="min-w-0 rounded-xl border border-line bg-muted/60 p-3">
-                <div className="flex items-start gap-1.5 text-[10px] font-bold uppercase leading-tight tracking-wide text-ink-muted">
-                  <Layers className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
-                  <span>Habilidades Dominadas</span>
+              <div className="min-w-0 rounded-xl bg-muted/55 p-3">
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-ink-muted">
+                  <Layers className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+                  <span>Bloques</span>
                 </div>
                 <p className="mt-1.5 text-xl font-bold tabular-nums text-ink">
                   {metrics.masteredSections} / 75
@@ -499,17 +482,15 @@ export function DashboardPage() {
                   value={metrics.masteredSections}
                   max={75}
                   aria-label="Progreso de bloques de habilidad dominados"
-                  className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full"
+                  className="mt-2 h-1.5 w-full"
                 />
-                <p className="mt-1 text-[11px] leading-snug tabular-nums text-ink-muted">
-                  5 secciones oficiales × 15 días
-                </p>
+                <p className="mt-1.5 text-[11px] tabular-nums text-ink-muted">5 por día</p>
               </div>
 
-              <div className="min-w-0 rounded-xl border border-line bg-muted/60 p-3">
-                <div className="flex items-start gap-1.5 text-[10px] font-bold uppercase leading-tight tracking-wide text-ink-muted">
-                  <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
-                  <span>Tiempo de Estudio B2</span>
+              <div className="min-w-0 rounded-xl bg-muted/55 p-3">
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-ink-muted">
+                  <Clock className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+                  <span>Tiempo</span>
                 </div>
                 <p className="mt-1.5 text-xl font-bold tabular-nums text-ink">
                   {(metrics.completedMinutes / 60).toFixed(1)} h
@@ -518,23 +499,23 @@ export function DashboardPage() {
                   value={metrics.completedMinutes}
                   max={metrics.totalMinutes}
                   aria-label="Minutos de estudio completados"
-                  className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full"
+                  className="mt-2 h-1.5 w-full"
                 />
-                <p className="mt-1 text-[11px] leading-snug tabular-nums text-ink-muted">
-                  {metrics.completedMinutes} / {metrics.totalMinutes} min acumulados
+                <p className="mt-1.5 text-[11px] tabular-nums text-ink-muted">
+                  de {(metrics.totalMinutes / 60).toFixed(0)} h totales
                 </p>
               </div>
 
-              <div className="min-w-0 rounded-xl border border-line bg-muted/60 p-3">
-                <div className="flex items-start gap-1.5 text-[10px] font-bold uppercase leading-tight tracking-wide text-ink-muted">
-                  <Award className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
-                  <span>Último Simulacro Oficial</span>
+              <div className="min-w-0 rounded-xl bg-muted/55 p-3">
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-ink-muted">
+                  <Award className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+                  <span>Simulacro</span>
                 </div>
                 {metrics.latestMock ? (
                   <>
                     <div className="mt-1.5 flex flex-wrap items-baseline gap-1.5">
                       <span className="text-xl font-bold tabular-nums text-ink">
-                        {metrics.latestMock.estimatedItepScore.toFixed(1)} / 6.0
+                        {metrics.latestMock.estimatedItepScore.toFixed(1)}
                       </span>
                       <Badge
                         variant={
@@ -542,64 +523,59 @@ export function DashboardPage() {
                         }
                         className="px-1.5 py-0.5 text-[10px]"
                       >
-                        MCER {metrics.latestMock.estimatedCefr}
+                        {metrics.latestMock.estimatedCefr}
                       </Badge>
                     </div>
-                    <p className="mt-1 text-[11px] leading-snug tabular-nums text-ink-muted">
+                    <p className="mt-1.5 text-[11px] tabular-nums text-ink-muted">
                       {progress.mockAttempts.length}{" "}
-                      {progress.mockAttempts.length === 1
-                        ? "simulacro completado"
-                        : "simulacros completados"}
+                      {progress.mockAttempts.length === 1 ? "realizado" : "realizados"}
                     </p>
                   </>
                 ) : (
                   <>
                     <p className="mt-1.5 text-base font-bold text-ink">Pendiente</p>
-                    <p className="mt-1 text-[11px] leading-snug text-ink-muted">
-                      Día 8 (Intermedio) y Día 14 (Final).
-                    </p>
+                    <p className="mt-1.5 text-[11px] text-ink-muted">Días 8 y 14</p>
                   </>
                 )}
               </div>
             </div>
           </article>
 
-          {/* Card 2 — Módulo Secundario: Cimientos Estructurales (A1 a B1) */}
-          <article className="rounded-2xl border border-info-border/50 bg-info-bg p-4 text-info-fg shadow-xs">
+          {/* Card 2 — Cimientos A1–B1 */}
+          <article className="ocean-card rounded-2xl p-5">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
-                {diagnostic ? (
-                  <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-                ) : (
-                  <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
-                )}
-                <h2 className="text-sm font-bold leading-snug">
-                  Cimientos Estructurales (A1 a B1)
-                </h2>
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+                  {diagnostic ? (
+                    <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </span>
+                <h2 className="text-sm font-bold text-ink">Cimientos A1–B1</h2>
               </div>
               <Badge variant="neutral" className="shrink-0 tabular-nums">
-                {metrics.masteredFoundations} / 6 cápsulas dominadas
+                {metrics.masteredFoundations} / 6
               </Badge>
             </div>
 
             {diagnostic ? (
-              <div className="mt-2.5 space-y-2 text-xs leading-relaxed">
+              <div className="mt-3 space-y-2 text-xs leading-relaxed text-ink-muted">
                 <p className="tabular-nums">
-                  Último Test Diagnóstico: <strong>{diagnostic.scorePercent}%</strong> global (A1:{" "}
+                  Diagnóstico: <strong className="text-ink">{diagnostic.scorePercent}%</strong> (A1:{" "}
                   {diagnostic.levelBreakdown.A1.correct}/{diagnostic.levelBreakdown.A1.total} · A2:{" "}
                   {diagnostic.levelBreakdown.A2.correct}/{diagnostic.levelBreakdown.A2.total} · B1:{" "}
-                  {diagnostic.levelBreakdown.B1.correct}/{diagnostic.levelBreakdown.B1.total}).
+                  {diagnostic.levelBreakdown.B1.correct}/{diagnostic.levelBreakdown.B1.total})
                 </p>
                 {diagnostic.recommendedModuleIds.length > 0 ? (
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="font-bold">Cápsulas prioritarias:</span>
+                  <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                     {diagnostic.recommendedModuleIds.map((modId) => {
                       const modObj = foundations.find((m) => m.id === modId);
                       return (
                         <a
                           key={modId}
                           href={`#/foundations/${modId}`}
-                          className="rounded-lg border border-info-border/50 bg-card px-2 py-0.5 text-[11px] font-semibold text-ink underline-offset-2 hover:underline"
+                          className="rounded-lg border border-warn-border/40 bg-warn-bg px-2 py-0.5 text-[11px] font-medium text-warn-fg hover:underline"
                         >
                           {modObj ? `${modObj.cefrLevel}: ${modObj.title}` : modId}
                         </a>
@@ -607,109 +583,102 @@ export function DashboardPage() {
                     })}
                   </div>
                 ) : (
-                  <p className="font-semibold">
-                    ¡Base A1–B1 sólida! Sin lagunas estructurales críticas detectadas.
+                  <p className="font-medium text-ok-fg">
+                    ¡Base A1–B1 sólida! Sin temas pendientes prioritarios.
                   </p>
                 )}
               </div>
             ) : (
-              <p className="mt-2 text-xs leading-relaxed">
-                Verifica con el Test Diagnóstico calibrado de 30 preguntas si tienes lagunas en
-                artículos, tiempos base, modales o condicionales B1 sin desviar tu ritmo B2.
+              <p className="mt-2.5 text-xs leading-relaxed text-ink-muted">
+                Haz el diagnóstico rápido de 30 preguntas para detectar si conviene reforzar algún
+                tema base antes de avanzar.
               </p>
             )}
 
             <a
               href="#/foundations"
-              className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-card px-3.5 py-2 text-xs font-bold text-ink shadow-xs transition-colors hover:bg-muted"
+              className="mt-3.5 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-line bg-muted/50 px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-brand/40 hover:bg-brand-soft/60 hover:text-brand"
             >
-              <span>
-                {diagnostic
-                  ? "Revisar Diagnóstico y Cápsulas A1–B1"
-                  : "Iniciar Test Diagnóstico A1–B1"}
-              </span>
+              <span>{diagnostic ? "Ver diagnóstico y repasos" : "Hacer diagnóstico A1–B1"}</span>
               <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             </a>
           </article>
 
-          {/* Card 3 — Centro de Simulacros (80 min) */}
-          <article className="rounded-2xl border border-line bg-card p-4 shadow-xs">
+          {/* Card 3 — Simulacros */}
+          <article className="ocean-card rounded-2xl p-5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Timer className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
-                <h2 className="text-sm font-bold text-ink">Centro de Simulacros (80 min)</h2>
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+                  <Timer className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <h2 className="text-sm font-bold text-ink">Simulacros de 80 min</h2>
               </div>
               <Badge variant="neutral" className="tabular-nums">
-                2 oficiales
+                2 exámenes
               </Badge>
             </div>
 
-            <p className="mt-2 text-xs leading-relaxed text-ink-muted">
-              Réplica continua de las 5 secciones cronometradas sin pistas durante el examen y
-              reporte estimado en escala oficial 0.0–6.0.
+            <p className="mt-2.5 text-xs leading-relaxed text-ink-muted">
+              Practica el examen completo de corrido y obtén tu puntaje estimado sobre 6.0.
             </p>
 
             <div className="mt-3 space-y-1.5 text-xs">
-              <div className="flex items-center justify-between rounded-lg border border-line bg-muted/50 px-2.5 py-1.5">
-                <span className="font-semibold text-ink">Día 8 · Simulacro Intermedio #1</span>
+              <div className="flex items-center justify-between rounded-xl bg-muted/50 px-3 py-2">
+                <span className="font-medium text-ink">Día 8 · Simulacro #1</span>
                 <span className="tabular-nums text-[11px] text-ink-muted">80 min</span>
               </div>
-              <div className="flex items-center justify-between rounded-lg border border-line bg-muted/50 px-2.5 py-1.5">
-                <span className="font-semibold text-ink">Día 14 · Simulacro Final #2</span>
+              <div className="flex items-center justify-between rounded-xl bg-muted/50 px-3 py-2">
+                <span className="font-medium text-ink">Día 14 · Simulacro #2</span>
                 <span className="tabular-nums text-[11px] text-ink-muted">80 min</span>
               </div>
             </div>
 
             <a
               href="#/mocks"
-              className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-line-strong bg-muted px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-canvas"
+              className="mt-3.5 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-line bg-muted/50 px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-brand/40 hover:bg-brand-soft/60 hover:text-brand"
             >
-              <span>Ir al Centro de Simulacros</span>
+              <span>Ir a Simulacros</span>
               <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             </a>
           </article>
 
-          {/* Card 4 — Módulo Complementario: Vocabulario Inteligente · Byme Lenguage */}
-          <article className="rounded-2xl border border-line bg-card p-4 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          {/* Card 4 — Vocabulario Inteligente · Byme Lenguage */}
+          <article className="ocean-card rounded-2xl p-5">
+            <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <BookMarked className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
-                <h2 className="text-sm font-bold text-ink">
-                  Vocabulario Inteligente · Byme Lenguage
-                </h2>
+                <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+                  <BookMarked className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <h2 className="text-sm font-bold text-ink">Vocabulario · Byme</h2>
               </div>
-              <Badge variant="default">MCER A1–C2 · SRS</Badge>
+              <Badge variant="default">A1–C2</Badge>
             </div>
 
-            <p className="mt-2 text-xs leading-relaxed text-ink-muted">
-              Banco híbrido con audio neural repetible, IPA, oraciones académicas en contexto y
-              tarjetas propias con Repetición Espaciada (SM-2).
+            <p className="mt-2.5 text-xs leading-relaxed text-ink-muted">
+              60 palabras académicas con audio en inglés y tus propias tarjetas con repaso
+              inteligente.
             </p>
 
-            <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl border border-line bg-canvas p-2.5 text-xs">
+            <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-muted/50 p-3 text-xs">
               <div>
-                <p className="font-semibold text-ink-muted">Dominadas SRS</p>
+                <p className="text-[11px] font-medium text-ink-muted">Dominadas</p>
                 <p className="mt-0.5 font-bold tabular-nums text-ink">
-                  {metrics.vocabMastered} / {metrics.vocabTotal} tarjetas
+                  {metrics.vocabMastered} / {metrics.vocabTotal}
                 </p>
               </div>
               <div>
-                <p className="font-semibold text-ink-muted">Cola activa hoy</p>
+                <p className="text-[11px] font-medium text-ink-muted">Para hoy</p>
                 <p className="mt-0.5 font-bold tabular-nums text-brand">
                   {metrics.vocabDue} por repasar
                 </p>
               </div>
             </div>
 
-            <p className="mt-2 text-[11px] font-medium tabular-nums text-ink-muted">
-              {coreVocab.length} base académica iTEP · {metrics.customVocabCount} palabras propias
-            </p>
-
             <a
               href="#/vocabulary"
-              className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-line-strong bg-muted px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-canvas"
+              className="mt-3.5 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-line bg-muted/50 px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-brand/40 hover:bg-brand-soft/60 hover:text-brand"
             >
-              <span>Abrir Byme Lenguage</span>
+              <span>Practicar vocabulario</span>
               <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             </a>
           </article>

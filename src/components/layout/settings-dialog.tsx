@@ -57,6 +57,8 @@ export function SettingsDialog({ dialogRef }: SettingsDialogProps) {
     profile,
     vaultStatus,
     decryptedGeminiApiKey,
+    hasDecryptedGeminiKey,
+    hasSessionVaultKey,
     updateProfile,
     updateAccountTheme,
     saveEncryptedGeminiKey,
@@ -66,7 +68,6 @@ export function SettingsDialog({ dialogRef }: SettingsDialogProps) {
   } = useAuth();
 
   const {
-    summary,
     hasLegacyBrowserProgress,
     exportBackupJson,
     importBackupJsonText,
@@ -189,8 +190,8 @@ export function SettingsDialog({ dialogRef }: SettingsDialogProps) {
           text:
             res.messageEs ??
             (apiKeyDraft.trim().length > 0
-              ? "Gemini API Key cifrada con AES-GCM y guardada en tu cuenta."
-              : "Gemini API Key eliminada de tu cuenta."),
+              ? "Tu clave de Gemini se guardó de forma segura en tu cuenta."
+              : "Tu clave de Gemini fue eliminada de tu cuenta."),
         });
       } else {
         setFeedback({ tone: "error", text: res.errorEs });
@@ -206,13 +207,13 @@ export function SettingsDialog({ dialogRef }: SettingsDialogProps) {
     }
     setIsSavingKey(true);
     try {
-      const res = await saveEncryptedGeminiKey("");
-      setApiKeyDraft("");
-      setVaultPasswordDraft("");
+      const res = await saveEncryptedGeminiKey("", vaultPasswordDraft);
       if (res.ok) {
+        setApiKeyDraft("");
+        setVaultPasswordDraft("");
         setFeedback({
           tone: "success",
-          text: res.messageEs ?? "Gemini API Key eliminada correctamente.",
+          text: res.messageEs ?? "Tu clave de Gemini fue eliminada.",
         });
       } else {
         setFeedback({ tone: "error", text: res.errorEs });
@@ -233,7 +234,7 @@ export function SettingsDialog({ dialogRef }: SettingsDialogProps) {
         setVaultPasswordDraft("");
         setFeedback({
           tone: "success",
-          text: res.messageEs ?? "Clave Gemini desbloqueada para esta sesión.",
+          text: res.messageEs ?? "Tu clave de Gemini quedó activada para esta sesión.",
         });
       } else {
         setFeedback({ tone: "error", text: res.errorEs });
@@ -284,7 +285,7 @@ export function SettingsDialog({ dialogRef }: SettingsDialogProps) {
     if (selectedFile.size > 2 * 1024 * 1024) {
       setFeedback({
         tone: "error",
-        text: "El archivo JSON supera el límite máximo permitido de 2 MB.",
+        text: "El archivo supera el límite máximo permitido de 2 MB.",
       });
       return;
     }
@@ -300,7 +301,7 @@ export function SettingsDialog({ dialogRef }: SettingsDialogProps) {
     } catch {
       setFeedback({
         tone: "error",
-        text: "No se pudo leer el archivo seleccionado. Verifica los permisos del archivo.",
+        text: "No se pudo leer el archivo seleccionado. Verifica que sea un respaldo válido.",
       });
     }
   };
@@ -319,7 +320,7 @@ export function SettingsDialog({ dialogRef }: SettingsDialogProps) {
     setConfirmingReset(false);
     setFeedback({
       tone: "success",
-      text: "Todo el progreso local fue reiniciado a su estado inicial limpio.",
+      text: "Tu progreso se reinició a su estado inicial.",
     });
   };
 
@@ -335,7 +336,7 @@ export function SettingsDialog({ dialogRef }: SettingsDialogProps) {
   }[] = [
     {
       id: "system",
-      label: `Sistema (actual: ${systemIsDark ? "oscuro" : "claro"})`,
+      label: `Sistema (${systemIsDark ? "oscuro" : "claro"})`,
       Icon: Monitor,
     },
     { id: "light", label: "Claro", Icon: Sun },
@@ -344,35 +345,34 @@ export function SettingsDialog({ dialogRef }: SettingsDialogProps) {
 
   const vaultStatusLabel =
     vaultStatus === "unlocked"
-      ? "Cifrada y activa (AES-GCM)"
+      ? "Activa y protegida"
       : vaultStatus === "locked"
-        ? "Cifrada · Desbloqueo pendiente"
+        ? "Bloqueada"
         : "Sin configurar";
 
   return (
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      className="m-auto w-[min(95dvw,42rem)] rounded-2xl border border-line bg-card p-0 text-ink shadow-xl"
+      className="m-auto w-[min(95dvw,44rem)] rounded-3xl border border-line bg-card p-0 text-ink shadow-2xl"
     >
-      <div className="max-h-[88dvh] overflow-y-auto p-6">
-        <div className="flex items-start justify-between gap-4 border-b border-line pb-4">
+      <div className="max-h-[88dvh] overflow-y-auto p-6 sm:p-7">
+        <div className="flex items-start justify-between gap-4 border-b border-line/80 pb-4">
           <div>
-            <h2 id={titleId} className="text-lg font-bold tracking-tight">
-              Perfil Personal, Claves y Respaldo
+            <h2 id={titleId} className="text-lg font-bold tracking-tight text-ink">
+              Ajustes de tu cuenta
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-              Cuenta activa:{" "}
-              <span className="font-semibold text-ink">{profile?.email ?? "Sesión activa"}</span> ·
-              Todo tu progreso y tus claves están aislados para tu usuario.
+            <p className="mt-1 text-xs text-ink-muted">
+              Sesión activa:{" "}
+              <span className="font-semibold text-ink">{profile?.email ?? "Cuenta personal"}</span>
             </p>
           </div>
           <form method="dialog">
             <button
               type="submit"
               value="close"
-              aria-label="Cerrar ventana de ajustes"
-              className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-line bg-muted text-ink transition-colors hover:border-line-strong"
+              aria-label="Cerrar ajustes"
+              className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-line bg-muted/60 text-ink-muted transition-colors hover:border-line-strong hover:text-ink"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -383,10 +383,10 @@ export function SettingsDialog({ dialogRef }: SettingsDialogProps) {
           <div
             role={feedback.tone === "error" ? "alert" : "status"}
             className={cn(
-              "mt-4 flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-medium",
+              "mt-4 flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-xs font-medium",
               feedback.tone === "error"
-                ? "border-err-border/70 bg-err-bg text-err-fg"
-                : "border-ok-border/70 bg-ok-bg text-ok-fg",
+                ? "border-err-border/45 bg-err-bg text-err-fg"
+                : "border-ok-border/45 bg-ok-bg text-ok-fg",
             )}
           >
             {feedback.tone === "error" ? (
@@ -398,215 +398,242 @@ export function SettingsDialog({ dialogRef }: SettingsDialogProps) {
           </div>
         ) : null}
 
-        {/* 1. Perfil Personal del Estudiante */}
-        <section className="mt-5">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="flex items-center gap-1.5 text-sm font-bold">
-              <UserCog className="h-4 w-4 text-brand" aria-hidden="true" />
-              <span>Datos básicos de tu perfil</span>
-            </h3>
-            <span className="text-[11px] font-semibold text-ok-fg">Sincronizado en la nube</span>
-          </div>
+        <div className="mt-5 space-y-5">
+          {/* 1. Perfil Personal del Estudiante */}
+          <section className="rounded-2xl border border-line/80 bg-muted/25 p-5">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-ink">
+                <UserCog className="h-4 w-4 text-brand" aria-hidden="true" />
+                <span>Tu perfil de estudio</span>
+              </h3>
+              <span className="text-[11px] font-medium text-ok-fg">Sincronizado</span>
+            </div>
 
-          <form onSubmit={handleSaveProfile} className="mt-3 space-y-3.5">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="flex flex-col gap-1">
-                <label htmlFor={profileNameId} className="text-xs font-semibold text-ink">
-                  Nombre visible <span aria-hidden="true">*</span>
+            <form onSubmit={handleSaveProfile} className="mt-4 space-y-4">
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor={profileNameId} className="text-xs font-semibold text-ink">
+                    Nombre visible <span aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id={profileNameId}
+                    name="displayName"
+                    type="text"
+                    autoComplete="name"
+                    required
+                    maxLength={80}
+                    value={displayNameDraft}
+                    onChange={(e) => setDisplayNameDraft(e.target.value)}
+                    className="min-h-11 rounded-xl border border-line bg-card px-3.5 py-2 text-xs text-ink transition-colors hover:border-line-strong focus:border-brand"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor={examDateId} className="text-xs font-semibold text-ink">
+                    Fecha estimada del examen (opcional)
+                  </label>
+                  <input
+                    id={examDateId}
+                    name="examDate"
+                    type="date"
+                    value={examDateDraft}
+                    onChange={(e) => setExamDateDraft(e.target.value)}
+                    className="min-h-11 rounded-xl border border-line bg-card px-3.5 py-2 text-xs text-ink tabular-nums transition-colors hover:border-line-strong focus:border-brand"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-3.5 sm:grid-cols-3">
+                <fieldset>
+                  <legend className="text-xs font-semibold text-ink">Nivel actual</legend>
+                  <div className="mt-1.5 grid grid-cols-4 gap-1">
+                    {CEFR_OPTIONS.map((lvl) => (
+                      <button
+                        key={lvl}
+                        type="button"
+                        aria-pressed={currentCefrDraft === lvl}
+                        onClick={() => setCurrentCefrDraft(lvl)}
+                        className={cn(
+                          "min-h-10 rounded-lg border px-2 py-1.5 text-xs font-semibold transition-colors",
+                          currentCefrDraft === lvl
+                            ? "border-brand bg-brand-soft/85 text-brand"
+                            : "border-line bg-card text-ink-muted hover:border-line-strong hover:text-ink",
+                        )}
+                      >
+                        {lvl}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <fieldset>
+                  <legend className="text-xs font-semibold text-ink">Puntaje meta</legend>
+                  <div className="mt-1.5 grid grid-cols-4 gap-1">
+                    {TARGET_SCORE_CHOICES.map((sc) => (
+                      <button
+                        key={sc}
+                        type="button"
+                        aria-pressed={targetScoreDraft === sc}
+                        onClick={() => setTargetScoreDraft(sc)}
+                        className={cn(
+                          "min-h-10 rounded-lg border px-1.5 py-1.5 text-xs font-semibold tabular-nums transition-colors",
+                          targetScoreDraft === sc
+                            ? "border-brand bg-brand-soft/85 text-brand"
+                            : "border-line bg-card text-ink-muted hover:border-line-strong hover:text-ink",
+                        )}
+                      >
+                        {sc.toFixed(1)}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <fieldset>
+                  <legend className="text-xs font-semibold text-ink">Meta diaria (min)</legend>
+                  <div className="mt-1.5 grid grid-cols-4 gap-1">
+                    {DAILY_MINUTES_CHOICES.map((mins) => (
+                      <button
+                        key={mins}
+                        type="button"
+                        aria-pressed={dailyMinutesDraft === mins}
+                        onClick={() => setDailyMinutesDraft(mins)}
+                        className={cn(
+                          "min-h-10 rounded-lg border px-1 py-1.5 text-[11px] font-semibold tabular-nums transition-colors",
+                          dailyMinutesDraft === mins
+                            ? "border-brand bg-brand-soft/85 text-brand"
+                            : "border-line bg-card text-ink-muted hover:border-line-strong hover:text-ink",
+                        )}
+                      >
+                        {mins}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor={bioGoalId} className="text-xs font-semibold text-ink">
+                  Tu motivación u objetivo (opcional)
                 </label>
                 <input
-                  id={profileNameId}
-                  name="displayName"
+                  id={bioGoalId}
+                  name="bioGoal"
                   type="text"
-                  autoComplete="name"
-                  required
-                  maxLength={80}
-                  value={displayNameDraft}
-                  onChange={(e) => setDisplayNameDraft(e.target.value)}
-                  className="min-h-11 rounded-xl border border-line-strong bg-canvas px-3 py-2 text-xs text-ink"
+                  maxLength={240}
+                  value={bioGoalDraft}
+                  onChange={(e) => setBioGoalDraft(e.target.value)}
+                  placeholder="Ej. Requisito de titulación o beca universitaria B2"
+                  className="min-h-11 rounded-xl border border-line bg-card px-3.5 py-2 text-xs text-ink transition-colors hover:border-line-strong focus:border-brand"
                 />
               </div>
 
-              <div className="flex flex-col gap-1">
-                <label htmlFor={examDateId} className="text-xs font-semibold text-ink">
-                  Fecha estimada de tu examen iTEP (opcional)
-                </label>
-                <input
-                  id={examDateId}
-                  name="examDate"
-                  type="date"
-                  value={examDateDraft}
-                  onChange={(e) => setExamDateDraft(e.target.value)}
-                  className="min-h-11 rounded-xl border border-line-strong bg-canvas px-3 py-2 text-xs text-ink tabular-nums"
-                />
-              </div>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-3">
-              <fieldset>
-                <legend className="text-xs font-semibold text-ink">Nivel base MCER</legend>
-                <div className="mt-1 grid grid-cols-4 gap-1">
-                  {CEFR_OPTIONS.map((lvl) => (
-                    <button
-                      key={lvl}
-                      type="button"
-                      aria-pressed={currentCefrDraft === lvl}
-                      onClick={() => setCurrentCefrDraft(lvl)}
-                      className={cn(
-                        "min-h-10 rounded-lg border px-2 py-1.5 text-xs font-bold transition-colors",
-                        currentCefrDraft === lvl
-                          ? "border-brand bg-info-bg text-info-fg"
-                          : "border-line bg-muted text-ink hover:border-line-strong",
-                      )}
-                    >
-                      {lvl}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-
-              <fieldset>
-                <legend className="text-xs font-semibold text-ink">Puntaje meta iTEP</legend>
-                <div className="mt-1 grid grid-cols-4 gap-1">
-                  {TARGET_SCORE_CHOICES.map((sc) => (
-                    <button
-                      key={sc}
-                      type="button"
-                      aria-pressed={targetScoreDraft === sc}
-                      onClick={() => setTargetScoreDraft(sc)}
-                      className={cn(
-                        "min-h-10 rounded-lg border px-1.5 py-1.5 text-xs font-bold tabular-nums transition-colors",
-                        targetScoreDraft === sc
-                          ? "border-brand bg-info-bg text-info-fg"
-                          : "border-line bg-muted text-ink hover:border-line-strong",
-                      )}
-                    >
-                      {sc.toFixed(1)}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-
-              <fieldset>
-                <legend className="text-xs font-semibold text-ink">Meta diaria (min)</legend>
-                <div className="mt-1 grid grid-cols-4 gap-1">
-                  {DAILY_MINUTES_CHOICES.map((mins) => (
-                    <button
-                      key={mins}
-                      type="button"
-                      aria-pressed={dailyMinutesDraft === mins}
-                      onClick={() => setDailyMinutesDraft(mins)}
-                      className={cn(
-                        "min-h-10 rounded-lg border px-1 py-1.5 text-[11px] font-bold tabular-nums transition-colors",
-                        dailyMinutesDraft === mins
-                          ? "border-brand bg-info-bg text-info-fg"
-                          : "border-line bg-muted text-ink hover:border-line-strong",
-                      )}
-                    >
-                      {mins}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label htmlFor={bioGoalId} className="text-xs font-semibold text-ink">
-                Objetivo académico o profesional (opcional)
-              </label>
-              <input
-                id={bioGoalId}
-                name="bioGoal"
-                type="text"
-                maxLength={240}
-                value={bioGoalDraft}
-                onChange={(e) => setBioGoalDraft(e.target.value)}
-                placeholder="Ej. Requisito de graduación universitaria / Beca internacional B2"
-                className="min-h-11 rounded-xl border border-line-strong bg-canvas px-3 py-2 text-xs text-ink"
-              />
-            </div>
-
-            <div className="flex justify-end">
-              <button
-                type="submit"
-                disabled={isSavingProfile}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-4 py-2 text-xs font-bold text-on-brand transition-colors hover:bg-brand-hover disabled:opacity-60"
-              >
-                {isSavingProfile ? "Guardando perfil..." : "Guardar perfil"}
-              </button>
-            </div>
-          </form>
-        </section>
-
-        {/* 2. Selector de Tema por Cuenta */}
-        <section className="mt-6 border-t border-line pt-5">
-          <h3 className="text-sm font-bold">Apariencia y contraste</h3>
-          <p className="mt-1 text-xs text-ink-muted">
-            Tu preferencia visual se guarda en tu cuenta para aplicarse automáticamente al iniciar
-            sesión.
-          </p>
-          <fieldset
-            aria-label="Preferencia de esquema de color"
-            className="mt-3 grid gap-2 sm:grid-cols-3"
-          >
-            {themeOptions.map(({ id, label, Icon }) => {
-              const active = preference === id;
-              return (
+              <div className="flex justify-end">
                 <button
-                  key={id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => handleSelectTheme(id)}
-                  className={cn(
-                    "flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs transition-colors",
-                    active
-                      ? "border-brand bg-info-bg font-semibold text-info-fg"
-                      : "border-line bg-muted text-ink hover:border-line-strong",
-                  )}
+                  type="submit"
+                  disabled={isSavingProfile}
+                  className="ocean-primary-btn inline-flex min-h-10 items-center justify-center rounded-xl px-4 py-2 text-xs font-semibold disabled:opacity-60"
                 >
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{label}</span>
+                  {isSavingProfile ? "Guardando..." : "Guardar perfil"}
                 </button>
-              );
-            })}
-          </fieldset>
-        </section>
+              </div>
+            </form>
+          </section>
 
-        {/* 3. Gemini API Key Cifrada E2E con AES-GCM */}
-        <section className="mt-6 border-t border-line pt-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="flex items-center gap-1.5 text-sm font-bold">
-              <KeyRound className="h-4 w-4 text-brand" aria-hidden="true" />
-              <span>Gemini API Key (Cifrada con AES-GCM por cuenta)</span>
-            </h3>
-            <span
-              className={cn(
-                "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold",
-                vaultStatus === "unlocked"
-                  ? "border-ok-border/70 bg-ok-bg text-ok-fg"
-                  : vaultStatus === "locked"
-                    ? "border-warn-border/70 bg-warn-bg text-warn-fg"
-                    : "border-line bg-muted text-ink-muted",
-              )}
+          {/* 2. Selector de Tema por Cuenta */}
+          <section className="rounded-2xl border border-line/80 bg-muted/25 p-5">
+            <h3 className="text-sm font-bold text-ink">Apariencia</h3>
+            <p className="mt-1 text-xs text-ink-muted">
+              Elige el tema más cómodo para tus sesiones de estudio.
+            </p>
+            <fieldset
+              aria-label="Preferencia de apariencia"
+              className="mt-3 grid gap-2 sm:grid-cols-3"
             >
-              {vaultStatus === "unlocked" ? (
-                <Unlock className="h-3 w-3" aria-hidden="true" />
-              ) : (
-                <Lock className="h-3 w-3" aria-hidden="true" />
-              )}
-              <span>{vaultStatusLabel}</span>
-            </span>
-          </div>
+              {themeOptions.map(({ id, label, Icon }) => {
+                const active = preference === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => handleSelectTheme(id)}
+                    className={cn(
+                      "flex min-h-11 items-center gap-2 rounded-xl border px-3.5 py-2 text-left text-xs transition-colors",
+                      active
+                        ? "border-brand bg-brand-soft/85 font-semibold text-brand"
+                        : "border-line bg-card text-ink-muted hover:border-line-strong hover:text-ink",
+                    )}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </fieldset>
+          </section>
 
-          {vaultStatus === "locked" ? (
-            <div className="mt-3 rounded-xl border border-warn-border/70 bg-warn-bg p-3.5 text-xs text-warn-fg">
-              <p className="font-semibold">
-                Tienes una Gemini API Key cifrada en tu cuenta. Ingresa tu contraseña para
-                descifrarla en esta sesión:
-              </p>
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                <label htmlFor={unlockPwdId} className="visually-hidden">
-                  Contraseña de tu cuenta para desbloquear tu Gemini API Key
+          {/* 3. Asistencia con Gemini (Clave personal) */}
+          <section className="rounded-2xl border border-line/80 bg-muted/25 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-ink">
+                <KeyRound className="h-4 w-4 text-brand" aria-hidden="true" />
+                <span>Clave personal de Gemini</span>
+              </h3>
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold",
+                  vaultStatus === "unlocked"
+                    ? "border-ok-border/40 bg-ok-bg text-ok-fg"
+                    : vaultStatus === "locked"
+                      ? "border-warn-border/45 bg-warn-bg text-warn-fg"
+                      : "border-line bg-card text-ink-muted",
+                )}
+              >
+                {vaultStatus === "unlocked" ? (
+                  <Unlock className="h-3 w-3" aria-hidden="true" />
+                ) : (
+                  <Lock className="h-3 w-3" aria-hidden="true" />
+                )}
+                <span>{vaultStatusLabel}</span>
+              </span>
+            </div>
+
+            {vaultStatus === "locked" ? (
+              <div className="mt-3 rounded-xl border border-warn-border/45 bg-warn-bg p-3.5 text-xs text-warn-fg">
+                <p className="font-medium">
+                  Tu clave de Gemini está protegida. Ingresa tu contraseña para activarla en esta
+                  sesión (o para cambiarla o eliminarla):
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  <label htmlFor={unlockPwdId} className="visually-hidden">
+                    Contraseña de tu cuenta para activar tu clave de Gemini
+                  </label>
+                  <input
+                    id={unlockPwdId}
+                    type="password"
+                    autoComplete="current-password"
+                    value={vaultPasswordDraft}
+                    onChange={(e) => setVaultPasswordDraft(e.target.value)}
+                    placeholder="Tu contraseña..."
+                    className="min-h-10 flex-1 rounded-xl border border-warn-border/50 bg-card px-3 py-1.5 text-xs text-ink"
+                  />
+                  <button
+                    type="button"
+                    disabled={isSavingKey}
+                    onClick={() => {
+                      void handleUnlockVault();
+                    }}
+                    className="ocean-primary-btn inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 py-1.5 text-xs font-semibold disabled:opacity-60"
+                  >
+                    <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Desbloquear clave</span>
+                  </button>
+                </div>
+              </div>
+            ) : !hasSessionVaultKey ? (
+              <div className="mt-3 rounded-xl border border-line bg-card p-3.5 text-xs text-ink-muted">
+                <label htmlFor={unlockPwdId} className="block font-semibold text-ink">
+                  Confirma tu contraseña para guardar una nueva clave en esta sesión
                 </label>
                 <input
                   id={unlockPwdId}
@@ -614,248 +641,240 @@ export function SettingsDialog({ dialogRef }: SettingsDialogProps) {
                   autoComplete="current-password"
                   value={vaultPasswordDraft}
                   onChange={(e) => setVaultPasswordDraft(e.target.value)}
-                  placeholder="Tu contraseña de cuenta..."
-                  className="min-h-10 flex-1 rounded-lg border border-warn-border bg-card px-3 py-1.5 text-xs text-ink"
+                  placeholder="Tu contraseña..."
+                  className="mt-2 min-h-10 w-full rounded-xl border border-line bg-canvas/55 px-3 py-1.5 text-xs text-ink focus:border-brand focus:bg-card"
+                />
+              </div>
+            ) : null}
+
+            <label htmlFor={apiKeyId} className="mt-3.5 block text-xs font-semibold text-ink">
+              Clave de Google AI Studio (opcional)
+            </label>
+            <p id={apiKeyHintId} className="mt-1 text-xs leading-relaxed text-ink-muted">
+              Activa comentarios automáticos en Writing y sugerencias de vocabulario. Se cifra con
+              tu contraseña y nunca se guarda en texto visible.
+            </p>
+
+            <div className="mt-3 flex flex-wrap gap-2">
+              <div className="relative min-w-56 flex-1">
+                <input
+                  id={apiKeyId}
+                  type={showApiKey ? "text" : "password"}
+                  value={apiKeyDraft}
+                  onChange={(e) => setApiKeyDraft(e.target.value)}
+                  aria-describedby={apiKeyHintId}
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="AIzaSy..."
+                  className="min-h-11 w-full rounded-xl border border-line bg-card px-3.5 py-2 pr-11 font-mono text-xs text-ink transition-colors hover:border-line-strong focus:border-brand"
                 />
                 <button
                   type="button"
-                  disabled={isSavingKey}
-                  onClick={() => {
-                    void handleUnlockVault();
-                  }}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-brand px-3.5 py-1.5 text-xs font-bold text-on-brand hover:bg-brand-hover disabled:opacity-60"
+                  onClick={() => setShowApiKey((prev) => !prev)}
+                  aria-label={showApiKey ? "Ocultar clave de Gemini" : "Mostrar clave de Gemini"}
+                  className="absolute inset-y-1 right-1 inline-flex w-9 items-center justify-center rounded-lg text-ink-muted hover:bg-muted hover:text-ink"
                 >
-                  <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Desbloquear clave</span>
+                  {showApiKey ? (
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                  )}
                 </button>
               </div>
-            </div>
-          ) : null}
-
-          <label htmlFor={apiKeyId} className="mt-3 block text-xs font-semibold text-ink">
-            Clave personal de Google AI Studio
-          </label>
-          <p id={apiKeyHintId} className="mt-0.5 text-xs text-ink-muted">
-            Se cifra localmente con <code>PBKDF2-SHA256 + AES-GCM-256</code> usando tu contraseña
-            antes de sincronizarse en tu cuenta privada. Nunca se guarda en texto plano.
-          </p>
-
-          <div className="mt-2.5 flex flex-wrap gap-2">
-            <div className="relative min-w-56 flex-1">
-              <input
-                id={apiKeyId}
-                type={showApiKey ? "text" : "password"}
-                value={apiKeyDraft}
-                onChange={(e) => setApiKeyDraft(e.target.value)}
-                aria-describedby={apiKeyHintId}
-                autoComplete="off"
-                spellCheck={false}
-                placeholder="AIzaSy..."
-                className="min-h-11 w-full rounded-xl border border-line-strong bg-canvas px-3 py-2 pr-11 font-mono text-xs text-ink"
-              />
-              <button
-                type="button"
-                onClick={() => setShowApiKey((prev) => !prev)}
-                aria-label={showApiKey ? "Ocultar Gemini API Key" : "Mostrar Gemini API Key"}
-                className="absolute inset-y-1 right-1 inline-flex w-9 items-center justify-center rounded-lg text-ink-muted hover:bg-muted hover:text-ink"
-              >
-                {showApiKey ? (
-                  <EyeOff className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <Eye className="h-4 w-4" aria-hidden="true" />
-                )}
-              </button>
-            </div>
-            <button
-              type="button"
-              disabled={isSavingKey}
-              onClick={() => {
-                void handleSaveApiKey();
-              }}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-hover disabled:opacity-60"
-            >
-              Guardar clave
-            </button>
-            {summary.hasGeminiKey || vaultStatus !== "empty" ? (
               <button
                 type="button"
                 disabled={isSavingKey}
                 onClick={() => {
-                  void handleClearApiKey();
+                  void handleSaveApiKey();
                 }}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-muted px-3 py-2 text-xs font-semibold text-ink hover:border-line-strong disabled:opacity-60"
+                className="ocean-primary-btn inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-2 text-xs font-semibold disabled:opacity-60"
               >
-                Borrar clave
+                Guardar clave
               </button>
-            ) : null}
-          </div>
-        </section>
-
-        {/* 4. Seguridad de Cuenta y Cambio de Contraseña */}
-        <section className="mt-6 border-t border-line pt-5">
-          <h3 className="flex items-center gap-1.5 text-sm font-bold">
-            <ShieldCheck className="h-4 w-4 text-brand" aria-hidden="true" />
-            <span>Seguridad y sesión de cuenta</span>
-          </h3>
-          <p className="mt-1 text-xs text-ink-muted">
-            Si cambias tu contraseña, tu Gemini API Key cifrada se re-cifrará automáticamente con la
-            nueva clave.
-          </p>
-
-          <form onSubmit={handlePasswordChangeSubmit} className="mt-3 grid gap-2.5 sm:grid-cols-3">
-            <div className="flex flex-col gap-1">
-              <label htmlFor={currentPwdId} className="text-[11px] font-semibold text-ink">
-                Contraseña actual
-              </label>
-              <input
-                id={currentPwdId}
-                type="password"
-                autoComplete="current-password"
-                required
-                value={currentPasswordDraft}
-                onChange={(e) => setCurrentPasswordDraft(e.target.value)}
-                className="min-h-10 rounded-xl border border-line-strong bg-canvas px-3 py-1.5 text-xs text-ink"
-              />
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label htmlFor={newPwdId} className="text-[11px] font-semibold text-ink">
-                Nueva contraseña (mín. 8)
-              </label>
-              <input
-                id={newPwdId}
-                type="password"
-                autoComplete="new-password"
-                required
-                minLength={8}
-                maxLength={128}
-                value={newPasswordDraft}
-                onChange={(e) => setNewPasswordDraft(e.target.value)}
-                className="min-h-10 rounded-xl border border-line-strong bg-canvas px-3 py-1.5 text-xs text-ink"
-              />
-            </div>
-
-            <div className="flex items-end">
-              <button
-                type="submit"
-                disabled={isChangingPassword}
-                className="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-line-strong bg-muted px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-canvas disabled:opacity-60"
-              >
-                {isChangingPassword ? "Actualizando..." : "Cambiar contraseña"}
-              </button>
-            </div>
-          </form>
-
-          <div className="mt-3">
-            <button
-              type="button"
-              onClick={() => {
-                void handleSignOutFromDialog();
-              }}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line-strong bg-card px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-err-border hover:bg-err-bg hover:text-err-fg"
-            >
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-              <span>Cerrar sesión de esta cuenta</span>
-            </button>
-          </div>
-        </section>
-
-        {/* 5. Respaldo JSON y Reinicio */}
-        <section className="mt-6 border-t border-line pt-5">
-          <h3 className="text-sm font-bold">Respaldo portátil (.json) y reinicio</h3>
-          <p className="mt-1 text-xs text-ink-muted">
-            Descarga una copia portátil del avance de esta cuenta (tu Gemini API Key se omite del
-            archivo por seguridad) o restaura un respaldo validado con Zod.
-          </p>
-
-          <div className="mt-3 flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={handleExport}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong bg-muted px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-canvas"
-            >
-              <Download className="h-4 w-4" aria-hidden="true" />
-              <span>Exportar JSON</span>
-            </button>
-
-            <input
-              ref={fileInputRef}
-              id={importInputId}
-              type="file"
-              accept=".json,application/json"
-              aria-label="Seleccionar archivo JSON de respaldo"
-              tabIndex={-1}
-              onChange={handleImportFile}
-              className="visually-hidden"
-            />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong bg-muted px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-canvas"
-            >
-              <Upload className="h-4 w-4" aria-hidden="true" />
-              <span>Importar JSON</span>
-            </button>
-
-            {hasLegacyBrowserProgress ? (
-              <button
-                type="button"
-                onClick={handleImportLegacy}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-brand bg-info-bg px-3.5 py-2 text-xs font-semibold text-info-fg transition-colors hover:bg-card"
-              >
-                <Upload className="h-4 w-4" aria-hidden="true" />
-                <span>Vincular progreso previo del navegador</span>
-              </button>
-            ) : null}
-
-            <button
-              type="button"
-              onClick={() => setConfirmingReset(true)}
-              disabled={confirmingReset}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-err-border/70 bg-err-bg px-3.5 py-2 text-xs font-semibold text-err-fg transition-colors hover:border-err-border disabled:opacity-50"
-            >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              <span>Reiniciar progreso</span>
-            </button>
-          </div>
-
-          {confirmingReset ? (
-            <div
-              role="alert"
-              className="mt-3 rounded-xl border border-err-border bg-err-bg p-3.5 text-xs text-err-fg"
-            >
-              <p className="font-semibold">
-                ¿Confirmas que deseas reiniciar todo el progreso de tu cuenta actual (estados,
-                diagnóstico, audios consumidos, borradores y simulacros)?
-              </p>
-              <div className="mt-2.5 flex flex-wrap justify-end gap-2">
+              {hasDecryptedGeminiKey || vaultStatus !== "empty" ? (
                 <button
                   type="button"
-                  onClick={() => setConfirmingReset(false)}
-                  className="inline-flex min-h-10 items-center rounded-lg border border-line-strong bg-card px-3 py-1.5 text-xs font-semibold text-ink"
+                  disabled={isSavingKey}
+                  onClick={() => {
+                    void handleClearApiKey();
+                  }}
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/60 disabled:opacity-60"
                 >
-                  Cancelar
+                  Borrar clave
                 </button>
+              ) : null}
+            </div>
+          </section>
+
+          {/* 4. Contraseña y sesión */}
+          <section className="rounded-2xl border border-line/80 bg-muted/25 p-5">
+            <h3 className="flex items-center gap-2 text-sm font-bold text-ink">
+              <ShieldCheck className="h-4 w-4 text-brand" aria-hidden="true" />
+              <span>Contraseña y sesión</span>
+            </h3>
+            <p className="mt-1 text-xs text-ink-muted">
+              Al actualizar tu contraseña, tu clave de Gemini se actualiza de forma automática y se
+              cierran otras sesiones abiertas.
+            </p>
+
+            <form
+              onSubmit={handlePasswordChangeSubmit}
+              className="mt-3.5 grid gap-3 sm:grid-cols-3"
+            >
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor={currentPwdId} className="text-xs font-semibold text-ink">
+                  Contraseña actual
+                </label>
+                <input
+                  id={currentPwdId}
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  value={currentPasswordDraft}
+                  onChange={(e) => setCurrentPasswordDraft(e.target.value)}
+                  className="min-h-10 rounded-xl border border-line bg-card px-3 py-1.5 text-xs text-ink transition-colors hover:border-line-strong focus:border-brand"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor={newPwdId} className="text-xs font-semibold text-ink">
+                  Nueva contraseña (mín. 8)
+                </label>
+                <input
+                  id={newPwdId}
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  minLength={8}
+                  maxLength={128}
+                  value={newPasswordDraft}
+                  onChange={(e) => setNewPasswordDraft(e.target.value)}
+                  className="min-h-10 rounded-xl border border-line bg-card px-3 py-1.5 text-xs text-ink transition-colors hover:border-line-strong focus:border-brand"
+                />
+              </div>
+
+              <div className="flex items-end">
                 <button
-                  type="button"
-                  onClick={handleConfirmReset}
-                  className="inline-flex min-h-10 items-center rounded-lg border border-err-border bg-card px-3 py-1.5 text-xs font-bold text-err-fg hover:bg-muted"
+                  type="submit"
+                  disabled={isChangingPassword}
+                  className="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-line bg-card px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/60 disabled:opacity-60"
                 >
-                  Confirmar reinicio total
+                  {isChangingPassword ? "Actualizando..." : "Cambiar contraseña"}
                 </button>
               </div>
-            </div>
-          ) : null}
-        </section>
+            </form>
 
-        <div className="mt-6 flex justify-end border-t border-line pt-4">
+            <div className="mt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  void handleSignOutFromDialog();
+                }}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:border-err-border/45 hover:bg-err-bg hover:text-err-fg"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                <span>Cerrar sesión</span>
+              </button>
+            </div>
+          </section>
+
+          {/* 5. Copia de seguridad y reinicio */}
+          <section className="rounded-2xl border border-line/80 bg-muted/25 p-5">
+            <h3 className="text-sm font-bold text-ink">Copia de seguridad y reinicio</h3>
+            <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+              Descarga una copia de tu progreso para conservarla o restaura un archivo anterior. Tu
+              clave de Gemini se omite por privacidad.
+            </p>
+
+            <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={handleExport}
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/55"
+              >
+                <Download className="h-4 w-4 text-brand" aria-hidden="true" />
+                <span>Exportar respaldo</span>
+              </button>
+
+              <input
+                ref={fileInputRef}
+                id={importInputId}
+                type="file"
+                accept=".json,application/json"
+                aria-label="Seleccionar archivo de respaldo"
+                tabIndex={-1}
+                onChange={handleImportFile}
+                className="visually-hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/55"
+              >
+                <Upload className="h-4 w-4 text-brand" aria-hidden="true" />
+                <span>Importar respaldo</span>
+              </button>
+
+              {hasLegacyBrowserProgress ? (
+                <button
+                  type="button"
+                  onClick={handleImportLegacy}
+                  className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-brand/40 bg-brand-soft/75 px-3.5 py-2 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft"
+                >
+                  <Upload className="h-4 w-4" aria-hidden="true" />
+                  <span>Recuperar progreso anterior</span>
+                </button>
+              ) : null}
+
+              <button
+                type="button"
+                onClick={() => setConfirmingReset(true)}
+                disabled={confirmingReset}
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-err-border/45 bg-err-bg px-3.5 py-2 text-xs font-semibold text-err-fg transition-colors hover:border-err-border disabled:opacity-50"
+              >
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                <span>Reiniciar progreso</span>
+              </button>
+            </div>
+
+            {confirmingReset ? (
+              <div
+                role="alert"
+                className="mt-3.5 rounded-xl border border-err-border/60 bg-err-bg p-4 text-xs text-err-fg"
+              >
+                <p className="font-semibold">
+                  ¿Seguro que quieres reiniciar todo tu avance (días, diagnóstico, borradores y
+                  simulacros)?
+                </p>
+                <div className="mt-3 flex flex-wrap justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingReset(false)}
+                    className="inline-flex min-h-9 items-center rounded-lg border border-line bg-card px-3 py-1.5 text-xs font-semibold text-ink hover:bg-muted"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleConfirmReset}
+                    className="inline-flex min-h-9 items-center rounded-lg border border-err-border bg-card px-3 py-1.5 text-xs font-bold text-err-fg hover:bg-muted"
+                  >
+                    Confirmar reinicio
+                  </button>
+                </div>
+              </div>
+            ) : null}
+          </section>
+        </div>
+
+        <div className="mt-6 flex justify-end border-t border-line/80 pt-4">
           <form method="dialog">
             <button
               type="submit"
               value="done"
-              className="inline-flex min-h-11 items-center rounded-xl border border-line-strong bg-muted px-4 py-2 text-xs font-semibold text-ink hover:bg-canvas"
+              className="inline-flex min-h-10 items-center rounded-xl border border-line bg-card px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/60"
             >
-              Cerrar ajustes
+              Listo
             </button>
           </form>
         </div>

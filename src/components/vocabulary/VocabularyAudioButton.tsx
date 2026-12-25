@@ -82,12 +82,12 @@ export function VocabularyAudioButton({
         }
         className={cn(
           "inline-flex items-center justify-center gap-1.5 rounded-xl border font-semibold transition-colors",
-          compact ? "min-h-9 px-2.5 py-1 text-[11px]" : "min-h-10 px-3.5 py-1.5 text-xs",
+          compact ? "min-h-9 px-3 py-1 text-[11px]" : "min-h-10 px-3.5 py-1.5 text-xs",
           hasError
-            ? "border-err-border/70 bg-err-bg text-err-fg"
+            ? "border-err-border/45 bg-err-bg text-err-fg"
             : isPlaying
-              ? "border-brand bg-info-bg text-info-fg"
-              : "border-line-strong bg-muted text-ink hover:bg-canvas",
+              ? "border-brand/45 bg-brand-soft/80 text-brand"
+              : "border-line bg-card text-ink hover:border-brand/45 hover:bg-brand-soft/45",
         )}
       >
         {isPlaying ? (
@@ -102,7 +102,7 @@ export function VocabularyAudioButton({
               ? "Detener audio"
               : compact
                 ? "Escuchar"
-                : "Escuchar pronunciación (.mp3)"}
+                : "Escuchar pronunciación"}
         </span>
       </button>
     </span>

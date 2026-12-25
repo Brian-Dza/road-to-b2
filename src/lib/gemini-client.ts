@@ -4,6 +4,7 @@ const GEMINI_ENDPOINT =
   "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
 
 const GEMINI_TIMEOUT_MS = 30_000;
+const MAX_GEMINI_USER_CONTENT_CHARS = 12_000;
 
 const GeminiApiSuccessEnvelopeSchema = z.object({
   candidates: z
@@ -44,17 +45,19 @@ function sanitizeApiErrorMessage(rawMessage: string): string {
 
 export interface GeminiJsonRequestOptions {
   readonly apiKey: string;
-  readonly prompt: string;
+  readonly systemInstruction: string;
+  readonly userContent: string;
   readonly quotaHintActionEs: string;
 }
 
 /**
- * Invokes Gemini JSON generation using the `x-goog-api-key` header (never URL query strings)
- * with timeout protection and sanitized error messages.
+ * Invokes Gemini JSON generation using `x-goog-api-key` header (never URL query strings),
+ * separating trusted `system_instruction` from untrusted `userContent`, with timeout protection.
  */
 export async function requestGeminiJsonPayload({
   apiKey,
-  prompt,
+  systemInstruction,
+  userContent,
   quotaHintActionEs,
 }: GeminiJsonRequestOptions): Promise<unknown> {
   const trimmedKey = apiKey.trim();
@@ -64,6 +67,11 @@ export async function requestGeminiJsonPayload({
   if (!/^[!-~]+$/.test(trimmedKey)) {
     throw new Error(
       "La Gemini API Key contiene espacios o caracteres de control inválidos. Revísala en Ajustes.",
+    );
+  }
+  if (userContent.length > MAX_GEMINI_USER_CONTENT_CHARS) {
+    throw new Error(
+      `El texto enviado supera el límite seguro de ${MAX_GEMINI_USER_CONTENT_CHARS.toLocaleString("es-ES")} caracteres.`,
     );
   }
 
@@ -77,10 +85,13 @@ export async function requestGeminiJsonPayload({
       },
       signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS),
       body: JSON.stringify({
+        system_instruction: {
+          parts: [{ text: systemInstruction }],
+        },
         contents: [
           {
             role: "user",
-            parts: [{ text: prompt }],
+            parts: [{ text: userContent }],
           },
         ],
         generationConfig: {

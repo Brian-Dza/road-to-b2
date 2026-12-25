@@ -2,26 +2,13 @@ import { z } from "zod";
 import {
   createInitialUserProgress,
   type DiagnosticAttempt,
-  DiagnosticAttemptSchema,
   type GeminiEvaluation,
   GeminiEvaluationSchema,
   type GeminiGrammarCorrection,
   GeminiGrammarCorrectionSchema,
-  type MockAttempt,
-  MockAttemptSchema,
-  type SpeakingSelfScore,
-  SpeakingSelfScoreSchema,
   type UserProgress,
   UserProgressSchema,
-  type UserSettings,
-  UserSettingsSchema,
-  type WritingDraft,
-  WritingDraftSchema,
 } from "@/schemas/progress.schema.ts";
-import {
-  type UserVocabularyState,
-  UserVocabularyStateSchema,
-} from "@/schemas/vocabulary.schema.ts";
 
 const LEGACY_ANONYMOUS_STORAGE_KEY = "road-to-b2:user-progress:v1";
 const SCOPED_PROGRESS_PREFIX = "road-to-b2:user-progress:v2:";
@@ -147,6 +134,17 @@ export function saveScopedUserProgressCache(
   }
 }
 
+export function clearScopedUserProgressCache(userId: string): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+  try {
+    window.localStorage.removeItem(buildScopedProgressStorageKey(userId));
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
 export function parseCloudProgressPayload(rawPayload: unknown): {
   readonly progress: UserProgress;
   readonly isEmptyObject: boolean;
@@ -213,26 +211,6 @@ export function clearLegacyAnonymousProgress(): void {
   }
 }
 
-export function clearAllScopedProgressCaches(): void {
-  if (typeof window === "undefined") {
-    return;
-  }
-  try {
-    const keysToDelete: string[] = [];
-    for (let i = 0; i < window.localStorage.length; i += 1) {
-      const k = window.localStorage.key(i);
-      if (k?.startsWith(SCOPED_PROGRESS_PREFIX)) {
-        keysToDelete.push(k);
-      }
-    }
-    for (const k of keysToDelete) {
-      window.localStorage.removeItem(k);
-    }
-  } catch {
-    // Ignore storage access errors
-  }
-}
-
 export function parseGeminiEvaluationPayload(raw: unknown): GeminiEvaluation | null {
   const result = GeminiEvaluationSchema.safeParse(raw);
   if (!result.success) {
@@ -254,30 +232,15 @@ export interface ProgressSelectorsSummary {
   readonly mockCount: number;
   readonly customVocabCount: number;
   readonly reviewedVocabCount: number;
-  readonly hasGeminiKey: boolean;
 }
 
 export function summarizeProgressState(progress: UserProgress): ProgressSelectorsSummary {
-  const settings: UserSettings = UserSettingsSchema.parse(progress.settings);
-  const drafts: WritingDraft[] = Object.values(progress.writingDrafts).map((d) =>
-    WritingDraftSchema.parse(d),
-  );
-  const speakingScores: SpeakingSelfScore[] = Object.values(progress.speakingSelfScores).map((s) =>
-    SpeakingSelfScoreSchema.parse(s),
-  );
-  const mocks: MockAttempt[] = progress.mockAttempts.map((m) => MockAttemptSchema.parse(m));
-  const completedDiagnostic: DiagnosticAttempt | null = progress.diagnosticAttempt
-    ? DiagnosticAttemptSchema.parse(progress.diagnosticAttempt)
-    : null;
-  const vocabState: UserVocabularyState = UserVocabularyStateSchema.parse(progress.vocabulary);
-
   return {
-    completedDiagnostic,
-    draftCount: drafts.length,
-    speakingEvaluatedCount: speakingScores.length,
-    mockCount: mocks.length,
-    customVocabCount: vocabState.customItems.length,
-    reviewedVocabCount: Object.keys(vocabState.srsRecords).length,
-    hasGeminiKey: Boolean(settings.geminiApiKey && settings.geminiApiKey.trim().length > 0),
+    completedDiagnostic: progress.diagnosticAttempt,
+    draftCount: Object.keys(progress.writingDrafts).length,
+    speakingEvaluatedCount: Object.keys(progress.speakingSelfScores).length,
+    mockCount: progress.mockAttempts.length,
+    customVocabCount: progress.vocabulary.customItems.length,
+    reviewedVocabCount: Object.keys(progress.vocabulary.srsRecords).length,
   };
 }

@@ -1,15 +1,12 @@
 import {
   ArrowRight,
-  Award,
   BookMarked,
   BookOpenCheck,
   CheckCircle2,
   Cloud,
   Compass,
   Headphones,
-  KeyRound,
   Layers,
-  Lock,
   Mic,
   Monitor,
   Moon,
@@ -17,10 +14,7 @@ import {
   ShieldCheck,
   Sparkles,
   Sun,
-  Timer,
-  UserCheck,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge.tsx";
 import { type ThemePreference, useThemePreference } from "@/lib/theme.ts";
 import { cn } from "@/lib/utils.ts";
 
@@ -28,63 +22,66 @@ const ITEP_SECTIONS_SHOWCASE = [
   {
     code: "G",
     titleEn: "Grammar",
-    duration: "10 min · 25 reactivos",
+    duration: "10 min",
     summaryEs:
-      "Part 1 de estructura sintáctica compleja y Part 2 de detección quirúrgica del segmento subrayado erróneo [A]–[D] con retroalimentación diagnóstica.",
+      "Completa estructuras de nivel B2 e identifica errores frecuentes con explicaciones claras para cada pregunta.",
     Icon: Compass,
   },
   {
     code: "L",
     titleEn: "Listening",
-    duration: "20 min · 1/1 reproducción",
+    duration: "20 min",
     summaryEs:
-      "Diálogos universitarios y clases magistrales con audio neuronal multi-voz real (.mp3) y bloqueo estricto de una sola escucha en modo examen.",
+      "Diálogos universitarios y clases cortas con audio en inglés y una sola reproducción, igual que el día del examen.",
     Icon: Headphones,
   },
   {
     code: "R",
     titleEn: "Reading",
-    duration: "20 min · 2 pasajes académicos",
+    duration: "20 min",
     summaryEs:
-      "Lecturas calibradas (~250 y ~450 palabras) con inserción coherente en marcadores [A][B][C][D], inferencia pragmática y síntesis global.",
+      "Dos lecturas académicas con comprensión de detalle, vocabulario en contexto e inserción de oraciones.",
     Icon: BookOpenCheck,
   },
   {
     code: "W",
     titleEn: "Writing",
-    duration: "25 min · Sin autocorrector",
+    duration: "25 min",
     summaryEs:
-      "Nota formal (50–75 palabras) y ensayo argumentativo B2 (175–225 palabras) con contador en vivo y evaluación opcional con tu propia clave Gemini.",
+      "Nota formal y ensayo argumentativo sin autocorrector, con contador de palabras y guía para pulir tus textos.",
     Icon: PenTool,
   },
   {
     code: "S",
     titleEn: "Speaking",
-    duration: "5 min · MediaRecorder real",
+    duration: "5 min",
     summaryEs:
-      "Cronómetros encadenados oficiales (30s/45s y 45s/60s), grabación real en navegador, auto-escucha inmediata y rúbrica oficial B2.",
+      "Tiempos guiados de preparación y respuesta, grabación desde tu navegador y respuestas modelo de nivel B2.",
     Icon: Mic,
   },
 ] as const;
 
 const SPRINTS_OVERVIEW = [
   {
-    sprint: "Sprint 1 · Días 1–5",
-    titleEs: "Arquitectura Sintáctica B2 y Cohesión",
+    step: "01",
+    sprint: "Días 1 al 5",
+    titleEs: "Bases sólidas para nivel B2",
     detailEs:
-      "Subordinación avanzada, voz pasiva académica, condicionales mixtos, inversión formal y conectores contrastivos de alto puntaje.",
+      "Refuerza las estructuras clave del examen, conectores académicos y la seguridad al leer, escuchar y redactar.",
   },
   {
-    sprint: "Sprint 2 · Días 6–10",
-    titleEs: "Resistencia Auditiva/Lectora + Simulacro #1",
+    step: "02",
+    sprint: "Días 6 al 10",
+    titleEs: "Ritmo real y Simulacro #1",
     detailEs:
-      "Cláusulas participiales, colocaciones universitarias, inferencia rápida bajo presión y Simulacro Oficial completo de 80 min en el Día 8.",
+      "Gana resistencia con lecturas y audios más exigentes y mide tu puntaje real con el primer simulacro completo en el Día 8.",
   },
   {
-    sprint: "Sprint 3 · Días 11–15",
-    titleEs: "Pulido Quirúrgico + Simulacro Final #2",
+    step: "03",
+    sprint: "Días 11 al 15",
+    titleEs: "Ajuste fino y Simulacro #2",
     detailEs:
-      "Oraciones hendidas, precisión léxica C1 puente, Simulacro Oficial #2 en el Día 14 y consolidación final para asegurar >= 3.8 / 6.0.",
+      "Corrige los detalles que marcan la diferencia, presenta tu segundo simulacro en el Día 14 y llega con confianza a tu prueba.",
   },
 ] as const;
 
@@ -100,7 +97,7 @@ export function LandingPage() {
 
   const ThemeIcon = preference === "dark" ? Moon : preference === "light" ? Sun : Monitor;
   const themeLabel =
-    preference === "dark" ? "Tema oscuro" : preference === "light" ? "Tema claro" : "Tema sistema";
+    preference === "dark" ? "Oscuro" : preference === "light" ? "Claro" : "Sistema";
 
   return (
     <div className="min-h-dvh bg-canvas text-ink">
@@ -112,19 +109,21 @@ export function LandingPage() {
       </a>
 
       {/* Public Header */}
-      <header className="sticky top-0 z-30 border-b border-line bg-card/95 backdrop-blur-xs">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+      <header className="ocean-header-glass sticky top-0 z-30 border-b border-line/80">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <a
             href="#/"
-            className="inline-flex min-h-11 items-center gap-2.5 rounded-xl px-1.5 py-1 text-ink transition-colors hover:text-brand"
+            className="inline-flex min-h-11 items-center gap-3 rounded-xl px-1 py-0.5 text-ink transition-colors hover:text-brand"
           >
-            <BookOpenCheck className="h-6 w-6 shrink-0 text-brand" aria-hidden="true" />
+            <span className="ocean-brand-tile inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
+              <BookOpenCheck className="h-5 w-5" aria-hidden="true" />
+            </span>
             <div>
               <span className="block text-base font-bold tracking-tight leading-tight">
                 Road to B2
               </span>
               <span className="block text-[11px] font-medium text-ink-muted">
-                iTEP Academic-Plus · 15-Day Bootcamp
+                Preparación iTEP Academic-Plus
               </span>
             </div>
           </a>
@@ -134,7 +133,7 @@ export function LandingPage() {
               type="button"
               onClick={cycleTheme}
               aria-label={`Cambiar apariencia (${themeLabel})`}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-muted px-3 py-2 text-xs font-semibold text-ink transition-colors hover:border-line-strong"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-card/85 px-3 py-2 text-xs font-medium text-ink-muted transition-colors hover:border-line-strong hover:text-ink"
             >
               <ThemeIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">{themeLabel}</span>
@@ -142,17 +141,17 @@ export function LandingPage() {
 
             <a
               href="#/login"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-line-strong bg-card px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-muted"
+              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-line bg-card px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
             >
               Iniciar sesión
             </a>
 
             <a
               href="#/signup"
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-xs font-bold text-on-brand shadow-xs transition-colors hover:bg-brand-hover"
+              className="ocean-primary-btn inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
             >
               <span>Crear cuenta gratis</span>
-              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -160,32 +159,32 @@ export function LandingPage() {
 
       <main id="main-content" tabIndex={-1} className="focus:outline-none">
         {/* Hero Above-the-Fold */}
-        <section className="border-b border-line bg-card/60">
-          <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:py-16">
+        <section className="ocean-hero-backdrop border-b border-line/70">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-20">
             <div className="lg:col-span-7">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="default">Bootcamp Cerrado · 15 Días</Badge>
-                <Badge variant="success">Meta Oficial MCER B2 (&gt;= 3.5 / 6.0)</Badge>
-                <Badge variant="neutral">Cuentas Personales en la Nube</Badge>
-              </div>
-
-              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl lg:text-[2.65rem] lg:leading-[1.13]">
-                Pasa de <span className="text-brand">B1 a B2</span> en el examen{" "}
-                <span lang="en">iTEP Academic-Plus</span> con un plan quirúrgico de 15 días
-              </h1>
-
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-muted">
-                Entrena bajo las reglas exactas del examen oficial de 80 minutos: audios neuronales
-                de reproducción única, lecturas universitarias con inserción{" "}
-                <span className="font-mono font-semibold text-ink">[A][B][C][D]</span>, redacción
-                sin corrector y práctica oral cronometrada. Cada estudiante guarda su propio
-                progreso, vocabulario SRS y claves cifradas de forma 100% independiente.
+              <p className="inline-flex items-center gap-2 rounded-full border border-info-border/30 bg-brand-soft/80 px-3.5 py-1 text-xs font-semibold text-info-fg">
+                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Plan intensivo de 15 días · Meta nivel B2</span>
               </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+              <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
+                Pasa de <span className="text-brand">B1 a B2</span> en el examen{" "}
+                <span lang="en">
+                  iTEP <span className="whitespace-nowrap">Academic-Plus</span>
+                </span>{" "}
+                en 15 días
+              </h1>
+
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-muted">
+                Entrena cada día con las mismas reglas y tiempos del examen oficial de 80 minutos:
+                audios de una sola escucha, lecturas académicas, redacción sin autocorrector y
+                práctica oral guiada.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3">
                 <a
                   href="#/signup"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-bold text-on-brand shadow-sm transition-colors hover:bg-brand-hover"
+                  className="ocean-primary-btn inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold"
                 >
                   <span>Comenzar mi Bootcamp B2</span>
                   <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -193,33 +192,34 @@ export function LandingPage() {
 
                 <a
                   href="#/login"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line-strong bg-card px-5 py-3 text-sm font-semibold text-ink transition-colors hover:bg-muted"
+                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-line bg-card px-5 py-3 text-sm font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
                 >
-                  <UserCheck className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
-                  <span>Ya tengo cuenta · Entrar</span>
+                  Ya tengo cuenta
                 </a>
               </div>
 
-              <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="rounded-xl border border-line bg-card p-3.5">
-                  <dt className="text-[11px] font-semibold text-ink-muted">Horizonte</dt>
-                  <dd className="mt-0.5 text-lg font-extrabold text-ink tabular-nums">15 Días</dd>
-                </div>
-                <div className="rounded-xl border border-line bg-card p-3.5">
-                  <dt className="text-[11px] font-semibold text-ink-muted">Habilidades iTEP</dt>
-                  <dd className="mt-0.5 text-lg font-extrabold text-ink tabular-nums">
-                    75 Bloques
+              <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line/75 pt-6 sm:grid-cols-4">
+                <div>
+                  <dt className="text-xs font-medium text-ink-muted">Duración</dt>
+                  <dd className="mt-1 text-xl font-bold tracking-tight text-ink tabular-nums">
+                    15 días
                   </dd>
                 </div>
-                <div className="rounded-xl border border-line bg-card p-3.5">
-                  <dt className="text-[11px] font-semibold text-ink-muted">Simulacros Reales</dt>
-                  <dd className="mt-0.5 text-lg font-extrabold text-ink tabular-nums">
+                <div>
+                  <dt className="text-xs font-medium text-ink-muted">Práctica guiada</dt>
+                  <dd className="mt-1 text-xl font-bold tracking-tight text-ink tabular-nums">
+                    75 bloques
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-medium text-ink-muted">Simulacros</dt>
+                  <dd className="mt-1 text-xl font-bold tracking-tight text-ink tabular-nums">
                     2 × 80 min
                   </dd>
                 </div>
-                <div className="rounded-xl border border-line bg-card p-3.5">
-                  <dt className="text-[11px] font-semibold text-ink-muted">Rango Seguro B2</dt>
-                  <dd className="mt-0.5 text-lg font-extrabold text-ok-fg tabular-nums">
+                <div>
+                  <dt className="text-xs font-medium text-ink-muted">Meta segura B2</dt>
+                  <dd className="mt-1 text-xl font-bold tracking-tight text-ok-fg tabular-nums">
                     3.8 – 4.4
                   </dd>
                 </div>
@@ -228,79 +228,76 @@ export function LandingPage() {
 
             {/* Right Interactive Preview Card */}
             <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-line-strong/60 bg-card p-5 shadow-md sm:p-6">
-                <div className="flex items-center justify-between gap-2 border-b border-line pb-4">
-                  <div className="flex items-center gap-2.5">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-info-bg text-sm font-extrabold text-info-fg">
-                      BD
-                    </span>
-                    <div>
-                      <p className="text-sm font-bold text-ink">Espacio Personal Sincronizado</p>
-                      <p className="text-xs text-ink-muted">
-                        Progreso independiente · Multi-dispositivo
-                      </p>
-                    </div>
+              <div className="ocean-card rounded-3xl p-6 sm:p-7">
+                <div className="flex items-center justify-between gap-3 border-b border-line/80 pb-4">
+                  <div>
+                    <p className="text-sm font-bold text-ink">Tu rutina diaria de estudio</p>
+                    <p className="mt-0.5 text-xs text-ink-muted">
+                      Organizada para avanzar sin distracciones
+                    </p>
                   </div>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-ok-border/70 bg-ok-bg px-2.5 py-1 text-[11px] font-bold text-ok-fg">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-ok-border/35 bg-ok-bg px-2.5 py-1 text-[11px] font-semibold text-ok-fg">
                     <Cloud className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>RLS Activo</span>
+                    <span>Sincronizado</span>
                   </span>
                 </div>
 
-                <div className="mt-4 space-y-3">
-                  <div className="rounded-xl border border-line bg-muted/60 p-3.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-ink" lang="en">
-                        Day 4 · Unreal Conditionals & Academic Hedging
+                <div className="mt-5 space-y-4">
+                  <div className="rounded-2xl border border-line/80 bg-muted/45 p-4">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-ink" lang="en">
+                        Day 4 · Conditionals & Academic Tone
                       </span>
-                      <span className="font-semibold text-ok-fg tabular-nums">145 min</span>
+                      <span className="font-medium text-brand tabular-nums">3 / 5 listas</span>
                     </div>
-                    <div className="mt-2.5 grid grid-cols-5 gap-1.5 text-center text-[11px] font-bold">
+
+                    <progress
+                      value={60}
+                      max={100}
+                      aria-label="Ejemplo de progreso diario"
+                      className="mt-2.5 h-2 w-full"
+                    />
+
+                    <div className="mt-3 grid grid-cols-5 gap-1.5 text-center text-[11px] font-semibold">
                       {(["G", "L", "R", "W", "S"] as const).map((code, index) => (
                         <div
                           key={code}
                           className={cn(
                             "flex items-center justify-center gap-1 rounded-lg border py-1.5",
                             index < 3
-                              ? "border-ok-border/70 bg-ok-bg text-ok-fg"
-                              : "border-info-border/70 bg-info-bg text-info-fg",
+                              ? "border-ok-border/40 bg-ok-bg text-ok-fg"
+                              : "border-line bg-card text-ink-muted",
                           )}
                         >
-                          <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          {index < 3 ? (
+                            <CheckCircle2 className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          ) : null}
                           <span>{code}</span>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <div className="grid gap-2.5 sm:grid-cols-2">
-                    <div className="rounded-xl border border-line bg-canvas p-3">
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-ink">
-                        <Lock className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-                        <span>Clave Gemini AES-GCM</span>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="rounded-2xl bg-muted/50 p-3.5">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-ink">
+                        <BookMarked className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+                        <span>Vocabulario con audio</span>
                       </div>
-                      <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
-                        Cifrada con tu contraseña mediante PBKDF2-SHA256. Nadie más puede leerla.
+                      <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
+                        60 palabras académicas con pronunciación y repaso inteligente a tu ritmo.
                       </p>
                     </div>
 
-                    <div className="rounded-xl border border-line bg-canvas p-3">
-                      <div className="flex items-center gap-1.5 text-xs font-bold text-ink">
-                        <BookMarked className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
-                        <span>Byme Lenguage SRS</span>
+                    <div className="rounded-2xl bg-muted/50 p-3.5">
+                      <div className="flex items-center gap-2 text-xs font-semibold text-ink">
+                        <Layers className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+                        <span>Nivelación A1–B1</span>
                       </div>
-                      <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
-                        60 términos académicos con audio IPA + tus propias tarjetas con algoritmo
-                        SM-2.
+                      <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
+                        Diagnóstico breve y repasos puntuales para cerrar dudas de base.
                       </p>
                     </div>
-                  </div>
-
-                  <div className="flex items-center justify-between rounded-xl border border-info-border/60 bg-info-bg px-3.5 py-2.5 text-xs text-info-fg">
-                    <span className="font-semibold">
-                      Diagnóstico A1–B1 + 6 cápsulas de nivelación incluidas
-                    </span>
-                    <Award className="h-4 w-4 shrink-0" aria-hidden="true" />
                   </div>
                 </div>
               </div>
@@ -309,32 +306,32 @@ export function LandingPage() {
         </section>
 
         {/* Below the fold #1: 5 Official iTEP Sections */}
-        <section className="landing-deferred-section mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <h2 className="text-2xl font-extrabold tracking-tight text-ink">
-              Entrenamiento fiel a las 5 secciones del examen oficial (80 min)
+        <section className="landing-deferred-section mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-wider text-brand">
+              Examen completo de 80 minutos
+            </p>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+              Practica las 5 secciones con el formato oficial
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-              Cero ejercicios infantiles o relleno genérico: cada bloque replica los formatos,
-              tiempos límite y distractores reales de <span lang="en">iTEP Academic-Plus</span>.
+            <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">
+              Cada actividad está diseñada con nivel académico real para que llegues familiarizado
+              con el ritmo y las instrucciones de <span lang="en">iTEP Academic-Plus</span>.
             </p>
           </div>
 
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {ITEP_SECTIONS_SHOWCASE.map(({ code, titleEn, duration, summaryEs, Icon }) => (
-              <article
-                key={code}
-                className="flex flex-col rounded-2xl border border-line bg-card p-5 shadow-xs"
-              >
+              <article key={code} className="ocean-card flex flex-col rounded-2xl p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-info-bg text-info-fg">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  <span className="rounded-lg border border-line bg-muted px-2 py-0.5 font-mono text-[11px] font-bold text-ink tabular-nums">
+                  <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-ink-muted tabular-nums">
                     {duration}
                   </span>
                 </div>
-                <h3 className="mt-3.5 text-base font-bold text-ink" lang="en">
+                <h3 className="mt-4 text-base font-bold text-ink" lang="en">
                   {titleEn}
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{summaryEs}</p>
@@ -343,101 +340,103 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Below the fold #2: 3 Sprints + Ecosystem + Security */}
-        <section className="landing-deferred-section border-t border-line bg-card/50">
-          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-            <div className="grid gap-8 lg:grid-cols-12">
+        {/* Below the fold #2: 3 Stages + Unified CTA */}
+        <section className="landing-deferred-section border-t border-line/70 bg-card/45">
+          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+            <div className="grid items-start gap-10 lg:grid-cols-12">
               <div className="lg:col-span-7">
-                <h2 className="text-2xl font-extrabold tracking-tight text-ink">
-                  Arquitectura de 3 Sprints intensivos (120–160 min/día)
+                <p className="text-xs font-semibold uppercase tracking-wider text-brand">
+                  Ruta clara de 15 días
+                </p>
+                <h2 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+                  Avanza en 3 etapas progresivas
                 </h2>
-                <p className="mt-2 text-sm text-ink-muted">
-                  Progresión cerrada diseñada para estudiantes que ya tienen base B1 y necesitan
-                  asegurar el puntaje B2 en dos semanas.
+                <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">
+                  Pensado para quienes ya tienen una base intermedia y buscan alcanzar un puntaje B2
+                  sólido con sesiones diarias enfocadas.
                 </p>
 
-                <div className="mt-5 space-y-3.5">
+                <div className="mt-6 space-y-3.5">
                   {SPRINTS_OVERVIEW.map((item) => (
                     <div
                       key={item.sprint}
-                      className="rounded-2xl border border-line bg-card p-4 shadow-2xs"
+                      className="ocean-card flex items-start gap-4 rounded-2xl p-5"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-extrabold uppercase tracking-wide text-brand">
-                          {item.sprint}
-                        </span>
-                        <Timer className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft font-mono text-sm font-bold text-brand">
+                        {item.step}
+                      </span>
+                      <div>
+                        <p className="text-xs font-semibold text-brand">{item.sprint}</p>
+                        <h3 className="mt-0.5 text-base font-bold text-ink">{item.titleEs}</h3>
+                        <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                          {item.detailEs}
+                        </p>
                       </div>
-                      <h3 className="mt-1 text-base font-bold text-ink">{item.titleEs}</h3>
-                      <p className="mt-1 text-xs leading-relaxed text-ink-muted">{item.detailEs}</p>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="flex flex-col justify-between gap-4 lg:col-span-5">
-                <div className="rounded-2xl border border-line bg-card p-5">
-                  <div className="flex items-center gap-2 text-sm font-bold text-ink">
+              <div className="lg:col-span-5">
+                <div className="ocean-feature-band rounded-3xl p-6 sm:p-7">
+                  <div className="flex items-center gap-2.5 text-sm font-bold text-ink">
                     <ShieldCheck className="h-5 w-5 text-ok-fg" aria-hidden="true" />
-                    <span>Privacidad e independencia total por cuenta</span>
+                    <span>Pensado para estudiar con calma</span>
                   </div>
-                  <ul className="mt-3.5 space-y-2.5 text-xs leading-relaxed text-ink-muted">
-                    <li className="flex items-start gap-2">
+
+                  <ul className="mt-5 space-y-3.5 text-xs leading-relaxed text-ink-muted">
+                    <li className="flex items-start gap-2.5">
                       <CheckCircle2
                         className="mt-0.5 h-4 w-4 shrink-0 text-ok-fg"
                         aria-hidden="true"
                       />
                       <span>
-                        <strong>Perfil personalizable:</strong> configura tu nombre, nivel inicial,
-                        puntaje meta iTEP, fecha de examen y apariencia preferida.
+                        Tu avance se guarda en tu cuenta para que continúes desde tu computadora o
+                        celular sin perder nada.
                       </span>
                     </li>
-                    <li className="flex items-start gap-2">
-                      <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2
+                        className="mt-0.5 h-4 w-4 shrink-0 text-ok-fg"
+                        aria-hidden="true"
+                      />
                       <span>
-                        <strong>Claves cifradas extremo a extremo:</strong> tu Gemini API Key se
-                        cifra en el navegador con AES-GCM-256 antes de guardarse en tu cuenta.
+                        Define tu puntaje meta, tu fecha de examen y cambia entre tema claro u
+                        oscuro cuando prefieras.
                       </span>
                     </li>
-                    <li className="flex items-start gap-2">
-                      <Layers className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2
+                        className="mt-0.5 h-4 w-4 shrink-0 text-ok-fg"
+                        aria-hidden="true"
+                      />
                       <span>
-                        <strong>Cimientos A1–B1 + Byme Lenguage:</strong> detecta lagunas con el
-                        Test Diagnóstico de 30 reactivos y domina vocabulario académico con SRS.
-                      </span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
-                      <span>
-                        <strong> Portabilidad garantizada:</strong> sincronización automática en
-                        Supabase PostgreSQL (RLS) + exportación/importación JSON en un clic.
+                        Si quieres retroalimentación automática con Gemini en Writing o Vocabulario,
+                        puedes conectar tu propia clave de forma privada.
                       </span>
                     </li>
                   </ul>
-                </div>
 
-                <div className="rounded-2xl border border-brand/40 bg-info-bg p-5 text-info-fg">
-                  <h3 className="text-base font-extrabold">
-                    ¿Listo para iniciar el Día 1 de tu Bootcamp?
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed">
-                    Crea tu cuenta gratuita en menos de 30 segundos y guarda tu progreso desde tu
-                    computadora o celular.
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-2.5">
-                    <a
-                      href="#/signup"
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-xs font-bold text-on-brand transition-colors hover:bg-brand-hover"
-                    >
-                      <span>Crear mi cuenta ahora</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </a>
-                    <a
-                      href="#/login"
-                      className="inline-flex min-h-11 items-center rounded-xl border border-info-border/60 bg-card px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-muted"
-                    >
-                      Iniciar sesión
-                    </a>
+                  <div className="mt-7 border-t border-line/70 pt-6">
+                    <h3 className="text-base font-bold text-ink">¿Listo para iniciar el Día 1?</h3>
+                    <p className="mt-1 text-xs text-ink-muted">
+                      Crea tu cuenta gratuita en menos de un minuto y empieza hoy mismo.
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-2.5">
+                      <a
+                        href="#/signup"
+                        className="ocean-primary-btn inline-flex min-h-11 items-center gap-1.5 rounded-xl px-5 py-2.5 text-xs font-semibold"
+                      >
+                        <span>Crear mi cuenta ahora</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </a>
+                      <a
+                        href="#/login"
+                        className="inline-flex min-h-11 items-center rounded-xl border border-line bg-card px-4 py-2.5 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
+                      >
+                        Iniciar sesión
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -446,13 +445,10 @@ export function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-line bg-card py-6">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 text-xs text-ink-muted sm:px-6 lg:px-8">
-          <span>
-            Road to B2 · Bootcamp Intensivo de 15 Días para iTEP Academic-Plus (Meta MCER B2 &gt;=
-            3.5 / 6.0)
-          </span>
-          <span>Cuentas sincronizadas con RLS · Bóveda personal AES-GCM-256</span>
+      <footer className="border-t border-line/80 bg-card/70 py-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 text-xs text-ink-muted sm:px-6 lg:px-8">
+          <span>Road to B2 · Plan intensivo de 15 días para iTEP Academic-Plus</span>
+          <span>Espacio personal sincronizado en la nube</span>
         </div>
       </footer>
     </div>

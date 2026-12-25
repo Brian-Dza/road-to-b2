@@ -77,17 +77,17 @@ export function GrammarRunner({
     const isCorrect = selectedChoice === question.correctOptionId;
 
     return (
-      <article key={question.id} className="rounded-2xl border border-line bg-card p-5 shadow-xs">
+      <article key={question.id} className="ocean-card rounded-2xl p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg bg-muted px-2 text-xs font-bold tabular-nums text-ink">
+            <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-lg bg-brand-soft px-2 text-xs font-bold tabular-nums text-brand">
               #{globalIndex + 1}
             </span>
             <Badge variant="default">{question.cefrLevel}</Badge>
             <Badge variant="neutral">
               {question.part === "part1_fill_blank"
-                ? "Part 1 · Completar estructura"
-                : "Part 2 · Identificar segmento erróneo"}
+                ? "Part 1 · Completar oración"
+                : "Part 2 · Identificar error"}
             </Badge>
           </div>
           <span lang="en" className="text-xs font-medium text-ink-muted">
@@ -98,7 +98,7 @@ export function GrammarRunner({
         {/* Enunciado en inglés */}
         <div
           lang="en"
-          className="mt-4 rounded-xl border border-line bg-canvas p-4 text-base leading-relaxed text-ink"
+          className="mt-4 rounded-xl bg-muted/45 p-4 text-base leading-relaxed text-ink"
         >
           {question.part === "part1_fill_blank" ? (
             (() => {
@@ -109,10 +109,10 @@ export function GrammarRunner({
                   {parts[0]}
                   <span
                     className={cn(
-                      "mx-1 inline-block min-w-20 rounded-md border-b-2 px-2 py-0.5 text-center font-semibold",
+                      "mx-1 inline-block min-w-20 rounded-lg border-b-2 px-2 py-0.5 text-center font-semibold",
                       chosenText
-                        ? "border-brand bg-info-bg text-info-fg"
-                        : "border-line-strong bg-muted text-ink-muted",
+                        ? "border-brand bg-brand-soft text-info-fg"
+                        : "border-line-strong bg-card text-ink-muted",
                     )}
                   >
                     {chosenText ?? "_____"}
@@ -135,13 +135,13 @@ export function GrammarRunner({
                     disabled={mode === "mock_review"}
                     onClick={() => handleSelect(question.id, token.choiceId)}
                     className={cn(
-                      "mx-0.5 inline items-baseline rounded-md px-1.5 py-0.5 text-left transition-colors",
+                      "mx-0.5 inline items-baseline rounded-lg px-1.5 py-0.5 text-left transition-colors",
                       isSelectedSeg
-                        ? "bg-info-bg font-semibold text-info-fg ring-1 ring-brand"
-                        : "hover:bg-muted",
+                        ? "bg-brand-soft font-semibold text-info-fg ring-1 ring-brand"
+                        : "hover:bg-card/80",
                     )}
                   >
-                    <span className="mr-1 rounded bg-muted px-1 py-0.5 font-mono text-xs font-bold text-ink">
+                    <span className="mr-1 rounded bg-card px-1 py-0.5 font-mono text-xs font-bold text-ink">
                       [{token.choiceId}]
                     </span>
                     <span className="underline decoration-2 underline-offset-4">{token.value}</span>
@@ -160,15 +160,16 @@ export function GrammarRunner({
             const isRightOption = opt.id === question.correctOptionId;
 
             let optionStyle =
-              "border-line bg-card text-ink hover:border-line-strong hover:bg-muted/60";
+              "border-line bg-card text-ink hover:border-brand/50 hover:bg-brand-soft/30";
             if (isRevealed) {
               if (isRightOption) {
-                optionStyle = "border-ok-border bg-ok-bg text-ok-fg font-semibold";
+                optionStyle = "border-ok-border/70 bg-ok-bg text-ok-fg font-semibold";
               } else if (isChosen && !isRightOption) {
-                optionStyle = "border-err-border bg-err-bg text-err-fg";
+                optionStyle = "border-err-border/70 bg-err-bg text-err-fg";
               }
             } else if (isChosen) {
-              optionStyle = "border-brand bg-info-bg text-info-fg font-semibold ring-1 ring-brand";
+              optionStyle =
+                "border-brand bg-brand-soft/70 text-info-fg font-semibold ring-1 ring-brand/40";
             }
 
             return (
@@ -189,7 +190,7 @@ export function GrammarRunner({
                   onChange={() => handleSelect(question.id, opt.id)}
                   className="visually-hidden"
                 />
-                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-current/30 font-mono text-xs font-bold">
+                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-current/25 font-mono text-xs font-bold">
                   {opt.id}
                 </span>
                 <span lang="en" className="leading-snug">
@@ -207,7 +208,7 @@ export function GrammarRunner({
               type="button"
               disabled={!selectedChoice}
               onClick={() => handleCheckSingle(question.id)}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line-strong bg-muted px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-brand/50 hover:bg-brand-soft/40 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Sparkles className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
               <span>Comprobar respuesta</span>
@@ -217,12 +218,12 @@ export function GrammarRunner({
 
         {/* Retroalimentación diagnóstica en español */}
         {isRevealed ? (
-          <div className="mt-4 space-y-3 rounded-xl border border-line bg-muted/60 p-4">
+          <div className="mt-4 space-y-3 rounded-2xl border border-line/80 bg-muted/40 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               {selectedChoice === undefined ? (
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-warn-fg">
                   <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Sin responder · Opción correcta: {question.correctOptionId}</span>
+                  <span>Sin responder · Correcta: {question.correctOptionId}</span>
                 </span>
               ) : isCorrect ? (
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-ok-fg">
@@ -233,14 +234,14 @@ export function GrammarRunner({
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-err-fg">
                   <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>
-                    Elegiste {selectedChoice} · Respuesta correcta: {question.correctOptionId}
+                    Elegiste {selectedChoice} · Correcta: {question.correctOptionId}
                   </span>
                 </span>
               )}
 
               {question.part === "part2_error_identification" ? (
-                <div className="rounded-lg border border-ok-border/50 bg-ok-bg px-2.5 py-1 text-xs text-ok-fg">
-                  <span className="font-semibold">Corrección B2: </span>
+                <div className="rounded-lg border border-ok-border/40 bg-ok-bg px-2.5 py-1 text-xs text-ok-fg">
+                  <span className="font-semibold">Corrección: </span>
                   <span lang="en" className="font-mono font-bold">
                     {question.correctedSegment}
                   </span>
@@ -248,18 +249,16 @@ export function GrammarRunner({
               ) : null}
             </div>
 
-            <div className="flex items-start gap-2 rounded-lg border border-info-border/40 bg-info-bg p-3 text-xs leading-relaxed text-info-fg">
-              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <div className="flex items-start gap-2 rounded-xl border border-brand/20 bg-brand-soft/45 p-3 text-xs leading-relaxed text-ink">
+              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
               <p>
-                <strong className="font-bold">Estrategia iTEP: </strong>
+                <strong className="font-semibold text-brand">Clave iTEP: </strong>
                 {question.strategyTipEs}
               </p>
             </div>
 
             <div className="space-y-1.5">
-              <p className="text-xs font-bold text-ink">
-                Análisis diagnóstico de las 4 opciones (A–D):
-              </p>
+              <p className="text-xs font-semibold text-ink">Explicación de cada opción:</p>
               {question.options.map((opt) => {
                 const isRight = opt.id === question.correctOptionId;
                 const isUser = opt.id === selectedChoice;
@@ -267,12 +266,12 @@ export function GrammarRunner({
                   <div
                     key={opt.id}
                     className={cn(
-                      "rounded-lg border px-3 py-2 text-xs leading-relaxed",
+                      "rounded-xl border px-3 py-2 text-xs leading-relaxed",
                       isRight
-                        ? "border-ok-border/50 bg-ok-bg text-ok-fg"
+                        ? "border-ok-border/40 bg-ok-bg text-ok-fg"
                         : isUser
-                          ? "border-err-border/50 bg-err-bg text-err-fg"
-                          : "border-line bg-card text-ink-muted",
+                          ? "border-err-border/40 bg-err-bg text-err-fg"
+                          : "border-line/70 bg-card text-ink-muted",
                     )}
                   >
                     <div className="flex flex-wrap items-center gap-1.5 font-semibold text-ink">
@@ -298,11 +297,11 @@ export function GrammarRunner({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <ExamTimer
             durationSeconds={section.timeLimitSeconds}
-            label="Cronómetro Grammar"
+            label="Tiempo Grammar"
             mode="study"
             className="flex-1"
           />
-          <div className="flex items-center gap-2 rounded-xl border border-line bg-card px-4 py-2.5 text-xs font-semibold tabular-nums">
+          <div className="ocean-card flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold tabular-nums">
             <span>
               Respondidas: {answeredCount} / {section.questions.length}
             </span>
@@ -319,13 +318,12 @@ export function GrammarRunner({
 
       {part1Questions.length > 0 ? (
         <section className="space-y-4">
-          <div className="border-b border-line pb-2">
-            <h3 className="text-sm font-bold uppercase tracking-wide text-ink">
-              Part 1 — Completar Estructura Sintáctica ({part1Questions.length} reactivos)
+          <div className="border-b border-line/80 pb-2">
+            <h3 className="text-sm font-bold text-ink">
+              Part 1 · Completar la oración ({part1Questions.length} preguntas)
             </h3>
-            <p className="text-xs text-ink-muted">
-              Selecciona la opción que completa con precisión morfosintáctica B2 el espacio en
-              blanco.
+            <p className="mt-0.5 text-xs text-ink-muted">
+              Elige la opción que completa correctamente el espacio en blanco.
             </p>
           </div>
           <div className="space-y-4">
@@ -341,14 +339,12 @@ export function GrammarRunner({
 
       {part2Questions.length > 0 ? (
         <section className="space-y-4">
-          <div className="border-b border-line pb-2">
-            <h3 className="text-sm font-bold uppercase tracking-wide text-ink">
-              Part 2 — Identificación del Segmento Subrayado Erróneo ({part2Questions.length}{" "}
-              reactivos)
+          <div className="border-b border-line/80 pb-2">
+            <h3 className="text-sm font-bold text-ink">
+              Part 2 · Identificar el error ({part2Questions.length} preguntas)
             </h3>
-            <p className="text-xs text-ink-muted">
-              Haz clic directamente sobre el segmento subrayado <code>[A]</code>–<code>[D]</code>{" "}
-              que contiene el error gramatical o elige la letra debajo.
+            <p className="mt-0.5 text-xs text-ink-muted">
+              Toca el segmento subrayado [A]–[D] que contiene el error o elige la letra debajo.
             </p>
           </div>
           <div className="space-y-4">
@@ -363,26 +359,26 @@ export function GrammarRunner({
       ) : null}
 
       {mode === "study" ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-card p-4">
+        <div className="ocean-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 sm:p-5">
           <div className="text-xs text-ink-muted tabular-nums">
-            Progreso del bloque: <strong>{answeredCount}</strong> de{" "}
-            <strong>{section.questions.length}</strong> preguntas respondidas.
+            Progreso: <strong className="text-ink">{answeredCount}</strong> de{" "}
+            <strong className="text-ink">{section.questions.length}</strong> preguntas respondidas.
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={handleResetStudy}
-              className="inline-flex min-h-11 items-center rounded-xl border border-line bg-muted px-4 py-2 text-xs font-semibold text-ink hover:border-line-strong"
+              className="inline-flex min-h-10 items-center rounded-xl border border-line bg-card px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
             >
               Limpiar intento
             </button>
             <button
               type="button"
               onClick={handleCheckAll}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-hover"
+              className="ocean-primary-btn inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
             >
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              <span>Comprobar bloque Grammar completo</span>
+              <span>Comprobar Grammar completo</span>
             </button>
           </div>
         </div>

@@ -3,20 +3,35 @@ import { CefrLevelSchema } from "./curriculum.schema.ts";
 
 export const ThemePreferenceSchema = z.enum(["system", "light", "dark"]);
 
-export const EncryptedSecretEnvelopeSchema = z.strictObject({
+const EncryptedSecretEnvelopeV1Schema = z.strictObject({
   version: z.literal(1),
   algorithm: z.literal("AES-GCM-256-PBKDF2-SHA256"),
-  iterations: z.number().int().min(100_000).max(1_000_000),
+  iterations: z.number().int().min(100_000).max(2_000_000),
   saltB64: z.string().min(16).max(128),
   ivB64: z.string().min(12).max(64),
   ciphertextB64: z.string().min(16).max(4096),
-  updatedAtIso: z.string().min(1),
+  updatedAtIso: z.string().min(1).max(64),
 });
+
+const EncryptedSecretEnvelopeV2Schema = z.strictObject({
+  version: z.literal(2),
+  algorithm: z.literal("AES-GCM-256-PBKDF2-SHA256"),
+  iterations: z.number().int().min(600_000).max(2_000_000),
+  saltB64: z.string().min(16).max(128),
+  ivB64: z.string().min(12).max(64),
+  ciphertextB64: z.string().min(16).max(4096),
+  updatedAtIso: z.string().min(1).max(64),
+});
+
+export const EncryptedSecretEnvelopeSchema = z.discriminatedUnion("version", [
+  EncryptedSecretEnvelopeV1Schema,
+  EncryptedSecretEnvelopeV2Schema,
+]);
 export type EncryptedSecretEnvelope = z.infer<typeof EncryptedSecretEnvelopeSchema>;
 
 export const UserProfileSchema = z.strictObject({
   userId: z.string().uuid(),
-  email: z.string().email(),
+  email: z.string().email().max(254),
   displayName: z.string().trim().min(1).max(80),
   currentCefr: CefrLevelSchema,
   targetItepScore: z.number().min(3.5).max(6.0),
@@ -44,16 +59,3 @@ export const UserProfileUpdateInputSchema = z.strictObject({
   bioGoal: z.string().trim().max(240),
 });
 export type UserProfileUpdateInput = z.infer<typeof UserProfileUpdateInputSchema>;
-
-export const RegisterEdgeResponseSchema = z.union([
-  z.strictObject({
-    ok: z.literal(true),
-    userId: z.string().uuid(),
-  }),
-  z.strictObject({
-    ok: z.literal(false),
-    code: z.string().min(1),
-    messageEs: z.string().min(1),
-  }),
-]);
-export type RegisterEdgeResponse = z.infer<typeof RegisterEdgeResponseSchema>;

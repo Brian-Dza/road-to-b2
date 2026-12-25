@@ -47,7 +47,7 @@ const SRS_RATING_OPTIONS: readonly {
     labelEs: "Otra vez",
     helperEs: "Olvidada",
     Icon: RotateCcw,
-    buttonClassName: "border-err-border/70 bg-err-bg text-err-fg hover:border-err-border",
+    buttonClassName: "border-err-border/40 bg-err-bg text-err-fg hover:border-err-border",
   },
   {
     rating: "hard",
@@ -55,7 +55,7 @@ const SRS_RATING_OPTIONS: readonly {
     labelEs: "Difícil",
     helperEs: "Con duda",
     Icon: Flame,
-    buttonClassName: "border-warn-border/70 bg-warn-bg text-warn-fg hover:border-warn-border",
+    buttonClassName: "border-warn-border/40 bg-warn-bg text-warn-fg hover:border-warn-border",
   },
   {
     rating: "good",
@@ -63,15 +63,15 @@ const SRS_RATING_OPTIONS: readonly {
     labelEs: "Bien",
     helperEs: "Recordada",
     Icon: CheckCircle2,
-    buttonClassName: "border-info-border/70 bg-info-bg text-info-fg hover:border-info-border",
+    buttonClassName: "border-info-border/40 bg-info-bg text-info-fg hover:border-info-border",
   },
   {
     rating: "easy",
     keyHint: "4",
     labelEs: "Fácil",
-    helperEs: "Dominio fluido",
+    helperEs: "Muy clara",
     Icon: Zap,
-    buttonClassName: "border-ok-border/70 bg-ok-bg text-ok-fg hover:border-ok-border",
+    buttonClassName: "border-ok-border/40 bg-ok-bg text-ok-fg hover:border-ok-border",
   },
 ];
 
@@ -216,16 +216,16 @@ export function VocabularyFlashcardDeck({
 
   if (items.length === 0) {
     return (
-      <section className="rounded-2xl border border-dashed border-line-strong bg-card p-8 text-center">
+      <section className="ocean-card border-dashed p-8 text-center">
         <p className="mx-auto max-w-[54ch] text-sm font-medium text-ink-muted">{emptyMessageEs}</p>
         {onOpenAddModal ? (
           <button
             type="button"
             onClick={onOpenAddModal}
-            className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-hover"
+            className="ocean-primary-btn mt-4 min-h-11 px-4 py-2 text-xs"
           >
             <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Agregar palabra personalizada</span>
+            <span>Agregar palabra</span>
           </button>
         ) : null}
       </section>
@@ -234,17 +234,17 @@ export function VocabularyFlashcardDeck({
 
   if (isSessionComplete || !activeItem) {
     return (
-      <section className="rounded-2xl border border-ok-border/60 bg-ok-bg p-6 text-ok-fg shadow-xs sm:p-8">
+      <section className="rounded-3xl border border-ok-border/40 bg-ok-bg p-6 text-ok-fg shadow-xs sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <h3 className="text-lg font-bold">¡Tanda de Repetición Espaciada completada!</h3>
+              <h3 className="text-lg font-bold">¡Sesión completada!</h3>
             </div>
             <p className="max-w-[60ch] text-xs leading-relaxed sm:text-sm">
-              Has evaluado <strong className="tabular-nums">{reviewedCountInSession}</strong>{" "}
-              {reviewedCountInSession === 1 ? "intervención" : "intervenciones"} en esta sesión. Tus
-              próximos intervalos quedaron guardados automáticamente en este navegador.
+              Repasaste <strong className="tabular-nums">{reviewedCountInSession}</strong>{" "}
+              {reviewedCountInSession === 1 ? "tarjeta" : "tarjetas"} en esta tanda. Tus próximos
+              repasos se guardaron automáticamente en tu cuenta.
             </p>
           </div>
 
@@ -252,19 +252,19 @@ export function VocabularyFlashcardDeck({
             <button
               type="button"
               onClick={handleRestartSession}
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-hover"
+              className="ocean-primary-btn min-h-11 px-4 py-2 text-xs"
             >
               <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="tabular-nums">Repasar tanda nuevamente ({items.length})</span>
+              <span className="tabular-nums">Repasar de nuevo ({items.length})</span>
             </button>
             {onOpenAddModal ? (
               <button
                 type="button"
                 onClick={onOpenAddModal}
-                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line-strong bg-card px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-muted"
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-card px-4 py-2 text-xs font-semibold text-ink transition-colors hover:border-brand/45 hover:bg-brand-soft/40"
               >
                 <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Agregar palabra propia</span>
+                <span>Agregar palabra</span>
               </button>
             ) : null}
           </div>
@@ -279,44 +279,46 @@ export function VocabularyFlashcardDeck({
 
   return (
     <div className="space-y-4">
-      {/* Barra de avance de la sesión SRS */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-card px-4 py-3">
+      <div className="ocean-card flex flex-wrap items-center justify-between gap-3 px-4 py-3">
         <div className="flex items-center gap-3">
-          <span className="text-xs font-bold tabular-nums text-ink">
+          <span className="text-xs font-semibold tabular-nums text-ink">
             Tarjeta {currentIndex + 1} de {sessionQueueIds.length}
           </span>
           <progress
             value={currentIndex + 1}
             max={sessionQueueIds.length}
-            aria-label="Avance de la tanda actual de flashcards"
+            aria-label="Avance de la tanda actual de tarjetas"
             className="h-2 w-28 overflow-hidden rounded-full sm:w-44"
           />
         </div>
 
         <span className="text-[11px] font-medium text-ink-muted">
-          Atajos: <kbd className="rounded border border-line px-1.5 py-0.5 font-mono">Espacio</kbd>{" "}
-          revelar · <kbd className="rounded border border-line px-1.5 py-0.5 font-mono">1–4</kbd>{" "}
+          Atajos:{" "}
+          <kbd className="rounded border border-line bg-canvas px-1.5 py-0.5 font-mono text-ink">
+            Espacio
+          </kbd>{" "}
+          revelar ·{" "}
+          <kbd className="rounded border border-line bg-canvas px-1.5 py-0.5 font-mono text-ink">
+            1–4
+          </kbd>{" "}
           calificar
         </span>
       </div>
 
-      {/* Tarjeta Flashcard Principal */}
       <article
         aria-labelledby={`flashcard-term-${activeItem.id}`}
-        className="rounded-2xl border border-line-strong bg-card p-5 shadow-xs sm:p-7"
+        className="ocean-card p-6 sm:p-8"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="default">MCER {activeItem.cefrLevel}</Badge>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/80 pb-4">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Badge variant="default">{activeItem.cefrLevel}</Badge>
             <Badge variant="neutral">{PART_OF_SPEECH_LABELS_ES[activeItem.partOfSpeech]}</Badge>
             {activeItem.source === "custom" ? (
               <Badge variant="default">
                 <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
-                <span>Mi Palabra</span>
+                <span>Mi palabra</span>
               </Badge>
-            ) : (
-              <Badge variant="neutral">Banco Académico iTEP</Badge>
-            )}
+            ) : null}
             {activeItem.linkedDayNumbers.map((dayNum) => (
               <Badge key={dayNum} variant="neutral" className="tabular-nums">
                 Día {dayNum}
@@ -325,15 +327,14 @@ export function VocabularyFlashcardDeck({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-semibold tabular-nums text-ink-muted">
+            <span className="text-[11px] font-medium tabular-nums text-ink-muted">
               {formatDueRelativeEs(currentRecord)}
             </span>
             <StatusBadge status={currentStatus} />
           </div>
         </div>
 
-        {/* Frente de la Flashcard */}
-        <div className="mt-5 space-y-4">
+        <div className="mt-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <h3
@@ -356,9 +357,9 @@ export function VocabularyFlashcardDeck({
           </div>
 
           {!isRevealed ? (
-            <div className="rounded-xl border border-line bg-muted/60 p-4">
-              <span className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">
-                Contexto académico de recuerdo activo:
+            <div className="rounded-2xl border border-line bg-canvas/75 p-4">
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+                Completa mentalmente en contexto
               </span>
               <p lang="en" className="mt-1.5 max-w-[65ch] text-sm leading-relaxed text-ink">
                 “{clozeSentence}”
@@ -367,30 +368,29 @@ export function VocabularyFlashcardDeck({
           ) : null}
         </div>
 
-        {/* Acción de revelar o Reverso completo con botones SRS */}
         {!isRevealed ? (
-          <div className="mt-6 border-t border-line pt-5">
+          <div className="mt-6 border-t border-line/80 pt-5">
             <button
               type="button"
               onClick={() => setIsRevealed(true)}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-on-brand shadow-xs transition-colors hover:bg-brand-hover"
+              className="ocean-primary-btn min-h-12 w-full px-5 py-3 text-sm"
             >
               <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Mostrar significado y contexto</span>
+              <span>Mostrar significado y ejemplo</span>
             </button>
           </div>
         ) : (
-          <div className="mt-6 space-y-4 border-t border-line pt-5">
-            <div className="rounded-xl border border-info-border/40 bg-info-bg p-4 text-info-fg">
-              <span className="text-[11px] font-bold uppercase tracking-wide">
-                Significado y registro en español:
+          <div className="mt-6 space-y-4 border-t border-line/80 pt-5">
+            <div className="rounded-2xl border border-brand/20 bg-brand-soft/45 p-4 text-ink">
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-brand">
+                Significado en español
               </span>
               <p className="mt-1 text-sm font-semibold leading-relaxed">{activeItem.meaningEs}</p>
             </div>
 
-            <div className="rounded-xl border border-line bg-muted/50 p-4">
-              <span className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">
-                Oración académica en contexto iTEP:
+            <div className="rounded-2xl border border-line bg-canvas/75 p-4">
+              <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+                Ejemplo en contexto
               </span>
               <p
                 lang="en"
@@ -407,15 +407,15 @@ export function VocabularyFlashcardDeck({
 
             {activeItem.collocations.length > 0 ? (
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-wide text-ink-muted">
-                  Colocaciones listas para Writing y Speaking:
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+                  Combinaciones útiles
                 </span>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                <div className="mt-2 flex flex-wrap gap-1.5">
                   {activeItem.collocations.map((colloc) => (
                     <span
                       key={colloc}
                       lang="en"
-                      className="rounded-lg border border-line-strong bg-canvas px-2.5 py-1 text-xs font-semibold text-ink"
+                      className="rounded-lg border border-line bg-card px-2.5 py-1 text-xs font-semibold text-ink"
                     >
                       {colloc}
                     </span>
@@ -425,16 +425,14 @@ export function VocabularyFlashcardDeck({
             ) : null}
 
             {activeItem.b1SynonymOrTrap ? (
-              <div className="rounded-xl border border-warn-border/50 bg-warn-bg px-4 py-3 text-xs leading-relaxed text-warn-fg">
-                <strong className="font-bold">Puente B1 → B2 / Alerta iTEP: </strong>
+              <div className="rounded-2xl border border-warn-border/40 bg-warn-bg px-4 py-3 text-xs leading-relaxed text-warn-fg">
+                <strong className="font-semibold">Nota B2: </strong>
                 {activeItem.b1SynonymOrTrap}
               </div>
             ) : null}
 
-            <div className="border-t border-line pt-4">
-              <p className="text-xs font-bold text-ink">
-                ¿Qué tan sólido fue tu recuerdo activo? Programa el próximo repaso SRS:
-              </p>
+            <div className="border-t border-line/80 pt-4">
+              <p className="text-xs font-semibold text-ink">¿Qué tan bien la recordaste?</p>
               <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 {SRS_RATING_OPTIONS.map((opt) => {
                   const Icon = opt.Icon;
@@ -453,7 +451,7 @@ export function VocabularyFlashcardDeck({
                         <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>{opt.labelEs}</span>
                       </span>
-                      <span className="text-[11px] font-semibold tabular-nums">
+                      <span className="text-[11px] font-medium tabular-nums">
                         {nextIntervalLabel} · {opt.helperEs}
                       </span>
                     </button>

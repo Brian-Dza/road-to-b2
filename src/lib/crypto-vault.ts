@@ -3,8 +3,14 @@ import {
   EncryptedSecretEnvelopeSchema,
 } from "@/schemas/account.schema.ts";
 
-const PBKDF2_ITERATIONS = 210_000;
-const SESSION_VAULT_PREFIX = "road-to-b2:vault-session-key:v1:";
+export const CURRENT_PBKDF2_ITERATIONS = 600_000;
+const LEGACY_SESSION_VAULT_PREFIX = "road-to-b2:vault-session-key:v1:";
+
+export interface DerivedVaultKeyHandle {
+  readonly key: CryptoKey;
+  readonly saltB64: string;
+  readonly iterations: number;
+}
 
 function bytesToBase64(bytes: Uint8Array): string {
   let binary = "";
@@ -34,17 +40,35 @@ function toArrayBufferSlice(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
   return view;
 }
 
+function buildVaultEnvelopeAad(
+  userId: string,
+  version: 2,
+  iterations: number,
+  saltB64: string,
+): Uint8Array<ArrayBuffer> {
+  const canonical = `road-to-b2:vault:v${version}:${userId}:AES-GCM-256-PBKDF2-SHA256:${iterations}:${saltB64}`;
+  return toArrayBufferSlice(new TextEncoder().encode(canonical));
+}
+
 export function generateVaultSaltB64(): string {
   const randomBytes = new Uint8Array(16);
   window.crypto.getRandomValues(randomBytes);
   return bytesToBase64(randomBytes);
 }
 
-export async function deriveVaultKeyBytes(
+export function needsVaultEnvelopeUpgrade(envelope: EncryptedSecretEnvelope): boolean {
+  return envelope.version < 2 || envelope.iterations < CURRENT_PBKDF2_ITERATIONS;
+}
+
+/**
+ * Derives a non-extractable AES-GCM-256 CryptoKey directly via WebCrypto PBKDF2-SHA256.
+ * Raw key bytes are never exposed to JavaScript or written to Web Storage.
+ */
+export async function deriveNonExtractableVaultKey(
   password: string,
   saltB64: string,
-  iterations: number = PBKDF2_ITERATIONS,
-): Promise<Uint8Array<ArrayBuffer>> {
+  iterations: number = CURRENT_PBKDF2_ITERATIONS,
+): Promise<DerivedVaultKeyHandle> {
   const passwordBytes = new TextEncoder().encode(password);
   const saltBytes = base64ToBytes(saltB64);
 
@@ -53,10 +77,10 @@ export async function deriveVaultKeyBytes(
     toArrayBufferSlice(passwordBytes),
     "PBKDF2",
     false,
-    ["deriveBits"],
+    ["deriveKey"],
   );
 
-  const derivedBits = await window.crypto.subtle.deriveBits(
+  const aesKey = await window.crypto.subtle.deriveKey(
     {
       name: "PBKDF2",
       salt: saltBytes,
@@ -64,100 +88,84 @@ export async function deriveVaultKeyBytes(
       hash: "SHA-256",
     },
     keyMaterial,
-    256,
-  );
-
-  return new Uint8Array(derivedBits);
-}
-
-async function importAesGcmKey(
-  rawKeyBytes: Uint8Array,
-  usages: readonly KeyUsage[],
-): Promise<CryptoKey> {
-  return window.crypto.subtle.importKey(
-    "raw",
-    toArrayBufferSlice(rawKeyBytes),
     { name: "AES-GCM", length: 256 },
     false,
-    [...usages],
+    ["encrypt", "decrypt"],
   );
+
+  return {
+    key: aesKey,
+    saltB64,
+    iterations,
+  };
 }
 
-export async function encryptSecretWithRawKey(
+export async function encryptSecretWithVaultKey(
   plainSecret: string,
-  rawKeyBytes: Uint8Array,
-  saltB64: string,
+  handle: DerivedVaultKeyHandle,
+  userId: string,
 ): Promise<EncryptedSecretEnvelope> {
+  if (handle.iterations < CURRENT_PBKDF2_ITERATIONS) {
+    throw new Error("Vault key handle does not meet current PBKDF2 security baseline.");
+  }
+
   const ivBuffer = new ArrayBuffer(12);
   const iv = new Uint8Array(ivBuffer);
   window.crypto.getRandomValues(iv);
 
-  const aesKey = await importAesGcmKey(rawKeyBytes, ["encrypt"]);
   const plainBytes = new TextEncoder().encode(plainSecret);
+  const aad = buildVaultEnvelopeAad(userId, 2, handle.iterations, handle.saltB64);
 
   const cipherBuffer = await window.crypto.subtle.encrypt(
-    { name: "AES-GCM", iv },
-    aesKey,
+    {
+      name: "AES-GCM",
+      iv,
+      additionalData: aad,
+    },
+    handle.key,
     toArrayBufferSlice(plainBytes),
   );
 
   return EncryptedSecretEnvelopeSchema.parse({
-    version: 1,
+    version: 2,
     algorithm: "AES-GCM-256-PBKDF2-SHA256",
-    iterations: PBKDF2_ITERATIONS,
-    saltB64,
+    iterations: handle.iterations,
+    saltB64: handle.saltB64,
     ivB64: bytesToBase64(iv),
     ciphertextB64: bytesToBase64(new Uint8Array(cipherBuffer)),
     updatedAtIso: new Date().toISOString(),
   });
 }
 
-export async function decryptSecretWithRawKey(
+export async function decryptSecretWithVaultKey(
   envelope: EncryptedSecretEnvelope,
-  rawKeyBytes: Uint8Array,
+  handle: DerivedVaultKeyHandle,
+  userId: string,
 ): Promise<string> {
   const validated = EncryptedSecretEnvelopeSchema.parse(envelope);
   const iv = base64ToBytes(validated.ivB64);
   const ciphertext = base64ToBytes(validated.ciphertextB64);
-  const aesKey = await importAesGcmKey(rawKeyBytes, ["decrypt"]);
 
-  const plainBuffer = await window.crypto.subtle.decrypt(
-    { name: "AES-GCM", iv },
-    aesKey,
-    ciphertext,
-  );
+  const algorithmParams: AesGcmParams =
+    validated.version === 2
+      ? {
+          name: "AES-GCM",
+          iv,
+          additionalData: buildVaultEnvelopeAad(userId, 2, validated.iterations, validated.saltB64),
+        }
+      : {
+          name: "AES-GCM",
+          iv,
+        };
 
+  const plainBuffer = await window.crypto.subtle.decrypt(algorithmParams, handle.key, ciphertext);
   return new TextDecoder().decode(plainBuffer);
 }
 
-export function saveSessionVaultKey(userId: string, rawKeyBytes: Uint8Array): void {
-  if (typeof window === "undefined") {
-    return;
-  }
-  try {
-    window.sessionStorage.setItem(`${SESSION_VAULT_PREFIX}${userId}`, bytesToBase64(rawKeyBytes));
-  } catch {
-    // Ignore sessionStorage restrictions in private contexts
-  }
-}
-
-export function loadSessionVaultKey(userId: string): Uint8Array<ArrayBuffer> | null {
-  if (typeof window === "undefined") {
-    return null;
-  }
-  try {
-    const stored = window.sessionStorage.getItem(`${SESSION_VAULT_PREFIX}${userId}`);
-    if (!stored) {
-      return null;
-    }
-    const decoded = base64ToBytes(stored);
-    return decoded.byteLength === 32 ? decoded : null;
-  } catch {
-    return null;
-  }
-}
-
-export function clearSessionVaultKeys(): void {
+/**
+ * Purges any legacy Base64 vault keys left in sessionStorage by earlier builds.
+ */
+export function purgeLegacySessionVaultKeys(): void {
   if (typeof window === "undefined") {
     return;
   }
@@ -165,7 +173,7 @@ export function clearSessionVaultKeys(): void {
     const keysToDelete: string[] = [];
     for (let i = 0; i < window.sessionStorage.length; i += 1) {
       const k = window.sessionStorage.key(i);
-      if (k?.startsWith(SESSION_VAULT_PREFIX)) {
+      if (k?.startsWith(LEGACY_SESSION_VAULT_PREFIX)) {
         keysToDelete.push(k);
       }
     }

@@ -76,17 +76,17 @@ function AuthenticatedWorkspace({ route }: { readonly route: AppRoute }) {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto max-w-7xl px-4 py-6 focus:outline-none sm:px-6 lg:px-8"
+        className="mx-auto max-w-7xl px-4 py-7 focus:outline-none sm:px-6 lg:px-8"
       >
         {recoveredFromCorruption ? (
           <div
             role="status"
-            className="mb-6 flex items-center gap-2.5 rounded-xl border border-warn-border/70 bg-warn-bg px-4 py-3 text-xs font-semibold text-warn-fg"
+            className="mb-6 flex items-center gap-2.5 rounded-2xl border border-warn-border/45 bg-warn-bg px-4 py-3 text-xs font-medium text-warn-fg"
           >
             <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
-              Se detectaron datos locales incompatibles y se restauró automáticamente un estado
-              inicial limpio y seguro.
+              Detectamos un inconveniente con los datos guardados localmente y restauramos un estado
+              limpio.
             </span>
           </div>
         ) : null}
@@ -110,13 +110,10 @@ function AuthenticatedWorkspace({ route }: { readonly route: AppRoute }) {
         ) : null}
       </main>
 
-      <footer className="mt-12 border-t border-line bg-card py-6">
+      <footer className="mt-14 border-t border-line/80 bg-card/70 py-6">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 text-xs text-ink-muted sm:px-6 lg:px-8">
-          <span>
-            Road to B2 · Bootcamp Intensivo de 15 Días para iTEP Academic-Plus (Meta MCER B2 &gt;=
-            3.5 / 6.0)
-          </span>
-          <span>Cuenta personal sincronizada con Supabase RLS · Claves cifradas AES-GCM-256</span>
+          <span>Road to B2 · Plan intensivo de 15 días para iTEP Academic-Plus</span>
+          <span>Tu progreso se sincroniza automáticamente en tu cuenta</span>
         </div>
       </footer>
 
@@ -133,8 +130,10 @@ function AppRouterGate() {
     initialProgress,
     hasUnsyncedLocalChangesOnBoot,
     recoveredFromCorruption,
-    decryptedGeminiApiKey,
+    freezeCloudWritesOnBoot,
     setCloudSyncState,
+    registerBeforeSignOutFlusher,
+    handleUnauthorizedSession,
   } = useAuth();
 
   const intendedProtectedRouteRef = useRef<AppRoute | null>(null);
@@ -172,11 +171,13 @@ function AppRouterGate() {
 
   if (status === "loading") {
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-canvas px-4 text-ink">
-        <div className="inline-flex items-center gap-2.5 rounded-2xl border border-line bg-card px-5 py-4 shadow-xs">
-          <BookOpenCheck className="h-5 w-5 text-brand" aria-hidden="true" />
+      <div className="ocean-hero-backdrop flex min-h-dvh flex-col items-center justify-center gap-3 bg-canvas px-4 text-ink">
+        <div className="ocean-card inline-flex items-center gap-3 rounded-2xl px-5 py-4">
+          <span className="ocean-brand-tile inline-flex h-8 w-8 items-center justify-center rounded-lg">
+            <BookOpenCheck className="h-4 w-4" aria-hidden="true" />
+          </span>
           <RefreshCw className="h-4 w-4 animate-spin text-brand" aria-hidden="true" />
-          <span className="text-xs font-bold">Cargando tu espacio personal Road to B2...</span>
+          <span className="text-xs font-semibold">Cargando tu espacio de estudio...</span>
         </div>
       </div>
     );
@@ -215,8 +216,10 @@ function AppRouterGate() {
       initialProgress={initialProgress}
       hasUnsyncedLocalChangesOnBoot={hasUnsyncedLocalChangesOnBoot}
       recoveredFromCorruption={recoveredFromCorruption}
-      decryptedGeminiApiKey={decryptedGeminiApiKey}
+      freezeCloudWritesOnBoot={freezeCloudWritesOnBoot}
       onCloudSyncStateChange={setCloudSyncState}
+      onRegisterBeforeSignOutFlusher={registerBeforeSignOutFlusher}
+      onUnauthorizedSession={handleUnauthorizedSession}
     >
       <AuthenticatedWorkspace route={effectiveWorkspaceRoute} />
     </ProgressProvider>

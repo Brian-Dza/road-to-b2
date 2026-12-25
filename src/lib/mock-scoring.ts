@@ -50,7 +50,8 @@ function scoreSingleWritingTask(
   rawText: string,
   draft?: WritingDraft,
 ): number {
-  if (draft?.lastEvaluation) {
+  const trimmedRaw = rawText.trim();
+  if (trimmedRaw.length > 0 && draft?.lastEvaluation && draft.text.trim() === trimmedRaw) {
     return roundOneDecimal(draft.lastEvaluation.estimatedItepScore);
   }
 
