@@ -99,16 +99,39 @@ export function LandingPage() {
 
       {/* Header minimalista */}
       <header className="ocean-header-glass sticky top-0 z-30 border-b border-line/60">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
-          <a
-            href="#/"
-            className="inline-flex min-h-10 items-center gap-2.5 text-ink transition-colors hover:text-brand"
-          >
-            <span className="ocean-brand-tile inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
-              <BookOpenCheck className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <span className="text-sm font-bold tracking-tight">Road to B2</span>
-          </a>
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-6">
+            <a
+              href="#/"
+              className="inline-flex min-h-10 items-center gap-2.5 text-ink transition-colors hover:text-brand"
+            >
+              <span className="ocean-brand-tile inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
+                <BookOpenCheck className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="text-sm font-semibold tracking-tight">Road to B2</span>
+            </a>
+
+            <nav aria-label="Secciones de la página" className="hidden items-center gap-1 md:flex">
+              <button
+                type="button"
+                onClick={() =>
+                  document.getElementById("landing-areas")?.scrollIntoView({ behavior: "smooth" })
+                }
+                className="inline-flex min-h-9 items-center rounded-full px-3 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:bg-muted/70 hover:text-ink"
+              >
+                El examen
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  document.getElementById("landing-stages")?.scrollIntoView({ behavior: "smooth" })
+                }
+                className="inline-flex min-h-9 items-center rounded-full px-3 py-1.5 text-xs font-medium text-ink-muted transition-colors hover:bg-muted/70 hover:text-ink"
+              >
+                Cómo funciona
+              </button>
+            </nav>
+          </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
             <button
@@ -147,7 +170,7 @@ export function LandingPage() {
                 Plan de 15 días · Meta nivel B2
               </p>
 
-              <h1 className="mt-4 text-3xl font-bold tracking-tight text-ink sm:text-4xl lg:text-[2.65rem] lg:leading-[1.15]">
+              <h1 className="mt-4 text-3xl font-semibold tracking-tight text-ink sm:text-4xl lg:text-[2.75rem] lg:leading-[1.14]">
                 Pasa de <span className="text-brand">B1 a B2</span> en el examen{" "}
                 <span lang="en">iTEP</span> en 15 días
               </h1>
@@ -178,17 +201,19 @@ export function LandingPage() {
               <dl className="mt-12 flex flex-wrap gap-x-10 gap-y-4 border-t border-line/60 pt-7">
                 <div>
                   <dt className="text-xs text-ink-muted">Duración</dt>
-                  <dd className="mt-0.5 text-lg font-bold text-ink tabular-nums">15 días</dd>
+                  <dd className="mt-0.5 text-lg font-semibold text-ink tabular-nums">15 días</dd>
                 </div>
                 <div>
                   <dt className="text-xs text-ink-muted">Formato real</dt>
-                  <dd className="mt-0.5 text-lg font-bold text-ink tabular-nums">
+                  <dd className="mt-0.5 text-lg font-semibold text-ink tabular-nums">
                     5 áreas · 80 min
                   </dd>
                 </div>
                 <div>
                   <dt className="text-xs text-ink-muted">Meta B2 segura</dt>
-                  <dd className="mt-0.5 text-lg font-bold text-brand tabular-nums">3.8 – 4.4</dd>
+                  <dd className="mt-0.5 text-lg font-semibold text-brand tabular-nums">
+                    3.8 – 4.4
+                  </dd>
                 </div>
               </dl>
             </div>
@@ -201,7 +226,7 @@ export function LandingPage() {
                   <span className="text-ink-muted tabular-nums">Día 4 de 15</span>
                 </div>
 
-                <p className="mt-3 text-base font-bold text-ink">
+                <p className="mt-3 text-base font-semibold text-ink">
                   Énfasis formal y equilibrio en las frases
                 </p>
 
@@ -214,7 +239,7 @@ export function LandingPage() {
                     value={60}
                     max={100}
                     aria-label="Ejemplo de progreso diario"
-                    className="mt-2 h-2 w-full"
+                    className="mt-2 h-1.5 w-full"
                   />
                 </div>
 
@@ -238,19 +263,22 @@ export function LandingPage() {
         </section>
 
         {/* Las 5 áreas del examen */}
-        <section className="landing-deferred-section mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
+        <section
+          id="landing-areas"
+          className="landing-deferred-section mx-auto max-w-5xl scroll-mt-20 px-4 py-16 sm:px-6 lg:px-8"
+        >
           <div className="max-w-xl">
             <p className="text-xs font-semibold uppercase tracking-widest text-brand">
               Examen completo
             </p>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
               Las 5 áreas de la prueba, en un solo lugar
             </h2>
           </div>
 
           <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {ITEP_SECTIONS_SHOWCASE.map(({ code, titleEn, duration, summaryEs, Icon }) => (
-              <article key={code} className="ocean-card flex flex-col rounded-2xl p-5">
+              <article key={code} className="ocean-card-interactive flex flex-col rounded-2xl p-5">
                 <div className="flex items-center justify-between">
                   <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-soft text-brand">
                     <Icon className="h-4 w-4" aria-hidden="true" />
@@ -259,7 +287,7 @@ export function LandingPage() {
                     {duration}
                   </span>
                 </div>
-                <h3 className="mt-4 text-sm font-bold text-ink" lang="en">
+                <h3 className="mt-4 text-sm font-semibold text-ink" lang="en">
                   {titleEn}
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">{summaryEs}</p>
@@ -269,27 +297,30 @@ export function LandingPage() {
         </section>
 
         {/* Tu camino en 3 pasos */}
-        <section className="landing-deferred-section border-t border-line/60">
+        <section
+          id="landing-stages"
+          className="landing-deferred-section scroll-mt-20 border-t border-line/60"
+        >
           <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
             <div className="max-w-xl">
               <p className="text-xs font-semibold uppercase tracking-widest text-brand">
                 Paso a paso
               </p>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
                 Avanza en 3 etapas claras
               </h2>
             </div>
 
             <div className="mt-9 grid gap-6 md:grid-cols-3">
               {STAGES_OVERVIEW.map((item) => (
-                <div key={item.step} className="ocean-card rounded-2xl p-6">
+                <div key={item.step} className="ocean-card-interactive rounded-2xl p-6">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-brand">{item.range}</span>
-                    <span className="font-mono text-xs font-bold text-ink-muted/70">
+                    <span className="font-mono text-xs font-semibold text-ink-muted/65">
                       {item.step}
                     </span>
                   </div>
-                  <h3 className="mt-3 text-base font-bold text-ink">{item.titleEs}</h3>
+                  <h3 className="mt-3 text-base font-semibold text-ink">{item.titleEs}</h3>
                   <p className="mt-2 text-xs leading-relaxed text-ink-muted">{item.detailEs}</p>
                 </div>
               ))}
@@ -297,7 +328,7 @@ export function LandingPage() {
 
             {/* Cierre sereno */}
             <div className="ocean-feature-band mt-14 rounded-3xl px-6 py-12 text-center sm:px-10">
-              <h2 className="text-2xl font-bold tracking-tight text-ink">
+              <h2 className="text-2xl font-semibold tracking-tight text-ink">
                 Empieza hoy tu Día 1 con calma
               </h2>
               <p className="mx-auto mt-2.5 max-w-md text-sm leading-relaxed text-ink-muted">

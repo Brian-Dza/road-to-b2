@@ -243,7 +243,7 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
             <span className="ocean-brand-tile inline-flex h-8 w-8 items-center justify-center rounded-lg">
               <BookOpenCheck className="h-4 w-4" aria-hidden="true" />
             </span>
-            <span className="text-sm font-bold tracking-tight">Road to B2</span>
+            <span className="text-sm font-semibold tracking-tight">Road to B2</span>
           </div>
         </div>
       </header>
@@ -253,11 +253,11 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
         tabIndex={-1}
         className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-12 focus:outline-none sm:px-6"
       >
-        <section className="ocean-card rounded-3xl p-6 sm:p-8">
+        <section className="ocean-card rounded-3xl p-7 sm:p-8">
           <div
             role="tablist"
             aria-label="Modo de acceso a tu cuenta"
-            className="ocean-pill-tabs grid grid-cols-2 gap-1 rounded-xl bg-muted/75 p-1"
+            className="ocean-pill-tabs grid grid-cols-2 gap-1 rounded-full bg-muted/75 p-1"
           >
             <button
               type="button"
@@ -265,7 +265,7 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
               aria-selected={mode === "signin"}
               onClick={() => switchModeCleanly("signin")}
               className={cn(
-                "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all",
+                "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all",
                 mode === "signin"
                   ? "bg-card text-brand shadow-xs"
                   : "text-ink-muted hover:text-ink",
@@ -281,7 +281,7 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
               aria-selected={mode === "signup"}
               onClick={() => switchModeCleanly("signup")}
               className={cn(
-                "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all",
+                "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all",
                 mode === "signup"
                   ? "bg-card text-brand shadow-xs"
                   : "text-ink-muted hover:text-ink",
@@ -293,7 +293,7 @@ export function AuthPage({ mode, onSwitchMode, onAuthenticated }: AuthPageProps)
           </div>
 
           <div className="mt-6">
-            <h1 id={headingId} className="text-xl font-bold tracking-tight text-ink">
+            <h1 id={headingId} className="text-xl font-semibold tracking-tight text-ink">
               {mode === "signin" ? "Bienvenido de vuelta" : "Crea tu cuenta"}
             </h1>
             <p className="mt-1 text-xs leading-relaxed text-ink-muted">

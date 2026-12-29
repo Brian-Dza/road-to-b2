@@ -287,7 +287,7 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
 
       {/* Prompt auditivo en Part 2 */}
       {task.audioPrompt ? (
-        <div className="mt-3 rounded-2xl border border-brand/20 bg-brand-soft/45 p-4 text-ink">
+        <div className="mt-3 rounded-2xl bg-brand-soft/45 p-4 text-ink">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-brand">
             <span className="inline-flex items-center gap-1.5">
               <Volume2 className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -348,7 +348,40 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
       ) : null}
 
       {/* Máquina de estados interactiva: idle -> preparing -> recording -> review */}
-      <div className="mt-4 rounded-2xl border border-line/80 bg-muted/30 p-4 sm:p-5">
+      <div className="mt-4 space-y-4 rounded-2xl bg-muted/40 p-4 sm:p-5">
+        <div
+          aria-hidden="true"
+          className="flex flex-wrap items-center gap-2 border-b border-line/60 pb-3 text-[11px] font-medium"
+        >
+          {(
+            [
+              { id: "preparing", label: "1. Preparar" },
+              { id: "recording", label: "2. Grabar" },
+              { id: "review", label: "3. Revisar" },
+            ] as const
+          ).map((step, idx) => {
+            const isCurrent = phase === step.id;
+            const isDone = (phase === "recording" && idx === 0) || (phase === "review" && idx < 2);
+            return (
+              <span key={step.id} className="inline-flex items-center gap-2">
+                {idx > 0 ? <span className="text-line-strong">·</span> : null}
+                <span
+                  className={cn(
+                    "rounded-full px-2.5 py-0.5 transition-colors",
+                    isCurrent
+                      ? "bg-brand font-semibold text-on-brand"
+                      : isDone
+                        ? "bg-ok-bg text-ok-fg"
+                        : "text-ink-muted",
+                  )}
+                >
+                  {step.label}
+                </span>
+              </span>
+            );
+          })}
+        </div>
+
         {phase === "idle" ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="text-xs leading-relaxed text-ink-muted">
@@ -360,7 +393,7 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
               <button
                 type="button"
                 onClick={handleStartPreparation}
-                className="ocean-primary-btn inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
+                className="ocean-primary-btn inline-flex min-h-10 items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold"
               >
                 <Play className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Iniciar preparación ({task.prepSeconds}s)</span>
@@ -369,7 +402,7 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
                 <button
                   type="button"
                   onClick={() => setPhase("review")}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-card px-4 py-2 text-xs font-semibold text-ink shadow-xs transition-colors hover:bg-brand-soft hover:text-brand"
                 >
                   <span>Ver rúbrica guardada</span>
                 </button>
@@ -380,7 +413,7 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
 
         {phase === "preparing" ? (
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warn-border/45 bg-warn-bg px-4 py-2.5 text-warn-fg">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-warn-bg px-4 py-2.5 text-warn-fg">
               <div className="flex items-center gap-2 text-xs font-semibold">
                 <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Paso 1 de 2 · Preparación (anota 3 ideas clave)</span>
@@ -409,14 +442,14 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
               <button
                 type="button"
                 onClick={handleCancelFlow}
-                className="inline-flex min-h-10 items-center rounded-xl border border-line bg-card px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
+                className="inline-flex min-h-10 items-center rounded-full bg-card px-4 py-1.5 text-xs font-semibold text-ink shadow-xs transition-colors hover:bg-muted"
               >
                 Cancelar
               </button>
               <button
                 type="button"
                 onClick={() => void startRecordingPhase()}
-                className="ocean-primary-btn inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 py-1.5 text-xs font-semibold"
+                className="ocean-primary-btn inline-flex min-h-10 items-center gap-1.5 rounded-full px-5 py-1.5 text-xs font-semibold"
               >
                 <FastForward className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Grabar ahora ({task.recordSeconds}s)</span>
@@ -429,12 +462,12 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
           <div className="space-y-3">
             <div
               className={cn(
-                "flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3",
+                "flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3",
                 micStatus === "active"
-                  ? "border-err-border/60 bg-err-bg text-err-fg"
+                  ? "bg-err-bg text-err-fg"
                   : micStatus === "permission_prompt"
-                    ? "border-info-border/50 bg-info-bg text-info-fg"
-                    : "border-warn-border/50 bg-warn-bg text-warn-fg",
+                    ? "bg-info-bg text-info-fg"
+                    : "bg-warn-bg text-warn-fg",
               )}
             >
               <div className="flex items-center gap-2 text-xs font-semibold">
@@ -461,7 +494,7 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
             </div>
 
             {notes.trim().length > 0 ? (
-              <div className="rounded-xl border border-line/80 bg-card p-3 text-xs text-ink">
+              <div className="rounded-xl bg-card p-3 text-xs text-ink shadow-xs">
                 <span className="font-semibold text-ink-muted">Tus notas: </span>
                 <span>{notes}</span>
               </div>
@@ -471,7 +504,7 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
               <button
                 type="button"
                 onClick={finishRecordingToReview}
-                className="ocean-primary-btn inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
+                className="ocean-primary-btn inline-flex min-h-10 items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold"
               >
                 <Square className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>Detener y revisar</span>
@@ -492,7 +525,7 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
                 <button
                   type="button"
                   onClick={handleStartPreparation}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-line bg-card px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-line-strong hover:bg-muted/50"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-card px-3.5 py-1.5 text-xs font-semibold text-ink shadow-xs transition-colors hover:bg-brand-soft hover:text-brand"
                 >
                   <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>Volver a grabar</span>
@@ -501,7 +534,7 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
             </div>
 
             {recordedAudioUrl ? (
-              <div className="space-y-2 rounded-xl border border-line/80 bg-card p-4">
+              <div className="space-y-2 rounded-2xl bg-card p-4 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-ink">Tu grabación:</span>
                   <a
@@ -522,13 +555,13 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
                 />
               </div>
             ) : micStatus === "fallback_timer" ? (
-              <p className="rounded-xl border border-warn-border/45 bg-warn-bg px-3.5 py-2.5 text-xs text-warn-fg">
+              <p className="rounded-xl bg-warn-bg px-3.5 py-2.5 text-xs text-warn-fg">
                 Práctica completada sin micrófono. Evalúa tu respuesta con la lista de abajo.
               </p>
             ) : null}
 
             {/* Rúbrica de autoevaluación persistente en speakingSelfScores */}
-            <div className="rounded-2xl border border-line/80 bg-card p-4">
+            <div className="rounded-2xl bg-card p-4 shadow-xs">
               <h4 className="text-xs font-semibold uppercase tracking-wide text-ink">
                 Autoevaluación Speaking B2
               </h4>
@@ -576,7 +609,7 @@ function SpeakingTaskCard({ task, mode, onTaskRecorded, onCriteriaChange }: Spea
             </div>
 
             {mode !== "mock" ? (
-              <details className="rounded-2xl border border-line/80 bg-card p-4">
+              <details className="rounded-2xl bg-card p-4 shadow-xs">
                 <summary className="cursor-pointer text-xs font-semibold text-ink">
                   <span className="inline-flex items-center gap-2">
                     <FileText className="h-4 w-4 text-brand" aria-hidden="true" />

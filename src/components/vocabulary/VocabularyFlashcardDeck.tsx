@@ -46,7 +46,7 @@ const SRS_RATING_OPTIONS: readonly {
     labelEs: "Otra vez",
     helperEs: "Olvidada",
     Icon: RotateCcw,
-    buttonClassName: "border-err-border/40 bg-err-bg text-err-fg hover:border-err-border",
+    buttonClassName: "bg-err-bg text-err-fg hover:brightness-95",
   },
   {
     rating: "hard",
@@ -54,7 +54,7 @@ const SRS_RATING_OPTIONS: readonly {
     labelEs: "Difícil",
     helperEs: "Con duda",
     Icon: Flame,
-    buttonClassName: "border-warn-border/40 bg-warn-bg text-warn-fg hover:border-warn-border",
+    buttonClassName: "bg-warn-bg text-warn-fg hover:brightness-95",
   },
   {
     rating: "good",
@@ -62,7 +62,7 @@ const SRS_RATING_OPTIONS: readonly {
     labelEs: "Bien",
     helperEs: "Recordada",
     Icon: CheckCircle2,
-    buttonClassName: "border-info-border/40 bg-info-bg text-info-fg hover:border-info-border",
+    buttonClassName: "bg-info-bg text-info-fg hover:brightness-95",
   },
   {
     rating: "easy",
@@ -70,7 +70,7 @@ const SRS_RATING_OPTIONS: readonly {
     labelEs: "Fácil",
     helperEs: "Muy clara",
     Icon: Zap,
-    buttonClassName: "border-ok-border/40 bg-ok-bg text-ok-fg hover:border-ok-border",
+    buttonClassName: "bg-ok-bg text-ok-fg hover:brightness-95",
   },
 ];
 
@@ -300,7 +300,7 @@ export function VocabularyFlashcardDeck({
 
       <article
         aria-labelledby={`flashcard-term-${activeItem.id}`}
-        className="ocean-card rounded-3xl p-6 sm:p-8"
+        className="ocean-card rounded-3xl p-7 sm:p-9"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 pb-4 text-xs text-ink-muted">
           <span>
@@ -324,7 +324,7 @@ export function VocabularyFlashcardDeck({
               <h3
                 id={`flashcard-term-${activeItem.id}`}
                 lang="en"
-                className="text-2xl font-bold tracking-tight text-ink sm:text-3xl"
+                className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl"
               >
                 {activeItem.term}
               </h3>
@@ -341,7 +341,7 @@ export function VocabularyFlashcardDeck({
           </div>
 
           {!isRevealed ? (
-            <div className="rounded-2xl bg-muted/50 p-4">
+            <div className="rounded-2xl bg-muted/50 p-4 sm:p-5">
               <span className="text-[11px] font-medium text-ink-muted">
                 Completa mentalmente en contexto
               </span>
@@ -411,7 +411,7 @@ export function VocabularyFlashcardDeck({
 
             <div className="border-t border-line/60 pt-4">
               <p className="text-xs font-semibold text-ink">¿Qué tan bien la recordaste?</p>
-              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 {SRS_RATING_OPTIONS.map((opt) => {
                   const Icon = opt.Icon;
                   const nextIntervalLabel = formatIntervalPreviewEs(opt.rating, currentRecord);
@@ -421,11 +421,11 @@ export function VocabularyFlashcardDeck({
                       type="button"
                       onClick={() => handleRateCard(opt.rating)}
                       className={cn(
-                        "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl border px-3 py-2 text-center transition-colors",
+                        "flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-2xl px-3 py-2 text-center transition-all hover:-translate-y-px",
                         opt.buttonClassName,
                       )}
                     >
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
                         <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>{opt.labelEs}</span>
                       </span>

@@ -110,7 +110,7 @@ function ListeningTrackCard({
       </p>
 
       {/* Reproductor de audio */}
-      <div className="mt-4 rounded-2xl border border-line/80 bg-muted/35 p-4">
+      <div className="mt-4 rounded-2xl bg-muted/45 p-4 sm:p-5">
         {/* biome-ignore lint/a11y/useMediaCaption: Verbatim multi-speaker transcript is linked via aria-details={transcriptId} */}
         <audio
           ref={audioRef}
@@ -164,7 +164,7 @@ function ListeningTrackCard({
                 <button
                   type="button"
                   disabled
-                  className="inline-flex min-h-11 cursor-not-allowed items-center gap-2 rounded-xl border border-warn-border/45 bg-warn-bg px-4 py-2 text-xs font-semibold text-warn-fg"
+                  className="inline-flex min-h-10 cursor-not-allowed items-center gap-2 rounded-full bg-warn-bg px-4 py-2 text-xs font-semibold text-warn-fg"
                 >
                   <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>1/1 reproducción consumida — condición real iTEP</span>
@@ -173,7 +173,7 @@ function ListeningTrackCard({
                 <button
                   type="button"
                   disabled
-                  className="inline-flex min-h-11 cursor-wait items-center gap-2 rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-on-brand opacity-90"
+                  className="inline-flex min-h-10 cursor-wait items-center gap-2 rounded-full bg-brand px-5 py-2 text-xs font-semibold text-on-brand opacity-90"
                 >
                   <Volume2 className="h-4 w-4 shrink-0 animate-pulse" aria-hidden="true" />
                   <span>Reproduciendo audio (una sola escucha)…</span>
@@ -182,7 +182,7 @@ function ListeningTrackCard({
                 <button
                   type="button"
                   onClick={handleStartExamPlayback}
-                  className="ocean-primary-btn inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
+                  className="ocean-primary-btn inline-flex min-h-10 items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold"
                 >
                   <Play className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Reproducir audio (1 sola escucha)</span>
@@ -197,7 +197,7 @@ function ListeningTrackCard({
             {playState === "error" ? (
               <p
                 role="alert"
-                className="flex items-center gap-2 rounded-xl border border-err-border/45 bg-err-bg px-3 py-2 text-xs font-medium text-err-fg"
+                className="flex items-center gap-2 rounded-xl bg-err-bg px-3.5 py-2.5 text-xs font-medium text-err-fg"
               >
                 <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
@@ -231,7 +231,7 @@ function ListeningTrackCard({
       {!isSubmitted ? (
         <div
           id={transcriptId}
-          className="mt-3 flex items-center gap-2 rounded-xl bg-muted/55 px-3.5 py-2.5 text-xs text-ink-muted"
+          className="mt-3 flex items-center gap-2 rounded-2xl bg-muted/55 px-4 py-2.5 text-xs text-ink-muted"
         >
           <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
@@ -239,22 +239,18 @@ function ListeningTrackCard({
           </span>
         </div>
       ) : (
-        <details
-          id={transcriptId}
-          open
-          className="mt-3 rounded-2xl border border-brand/25 bg-muted/40 p-4"
-        >
+        <details id={transcriptId} open className="mt-3 rounded-2xl bg-brand-soft/40 p-4 sm:p-5">
           <summary className="cursor-pointer text-xs font-semibold text-ink">
             <span className="inline-flex items-center gap-1.5">
               <FileText className="h-4 w-4 text-brand" aria-hidden="true" />
               <span>Transcripción completa ({item.audio.turns.length} intervenciones)</span>
             </span>
           </summary>
-          <div className="mt-3 space-y-2.5 border-t border-line/75 pt-3">
+          <div className="mt-3 space-y-2.5 border-t border-line/65 pt-3">
             {item.audio.turns.map((turn) => (
               <div
                 key={`${item.id}-${turn.speakerLabel}-${turn.text.slice(0, 32)}`}
-                className="rounded-xl border border-line/75 bg-card px-3.5 py-2.5 text-sm"
+                className="rounded-xl bg-card px-4 py-2.5 text-sm shadow-xs"
               >
                 <span className="text-xs font-bold uppercase tracking-wide text-brand">
                   {turn.speakerLabel}:
@@ -275,7 +271,7 @@ function ListeningTrackCard({
           const isCorrect = selectedChoice === q.correctOptionId;
 
           return (
-            <div key={q.id} className="rounded-2xl border border-line/80 bg-muted/30 p-4">
+            <div key={q.id} className="rounded-2xl bg-muted/40 p-4 sm:p-5">
               <p lang="en" className="text-sm font-semibold leading-relaxed text-ink">
                 <span className="mr-2 font-mono text-xs font-bold text-brand">Q{qIdx + 1}.</span>
                 {q.prompt}
@@ -320,7 +316,18 @@ function ListeningTrackCard({
                         onChange={() => onSelect(q.id, opt.id)}
                         className="visually-hidden"
                       />
-                      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-current/25 font-mono text-xs font-bold">
+                      <span
+                        className={cn(
+                          "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold transition-colors",
+                          isSubmitted && isRight
+                            ? "bg-ok-fg text-on-brand"
+                            : isSubmitted && isChosen && !isRight
+                              ? "bg-err-fg text-on-brand"
+                              : isChosen
+                                ? "bg-brand text-on-brand"
+                                : "bg-muted/85 text-ink-muted",
+                        )}
+                      >
                         {opt.id}
                       </span>
                       <span lang="en" className="leading-snug">
@@ -332,7 +339,7 @@ function ListeningTrackCard({
               </fieldset>
 
               {isSubmitted ? (
-                <div className="mt-3 space-y-2 rounded-2xl bg-muted/45 p-3.5">
+                <div className="mt-3 space-y-2 rounded-2xl bg-card/70 p-3.5">
                   {selectedChoice === undefined ? (
                     <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-warn-fg">
                       <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -362,7 +369,7 @@ function ListeningTrackCard({
                             ? "bg-ok-bg text-ok-fg"
                             : opt.id === selectedChoice
                               ? "bg-err-bg text-err-fg"
-                              : "bg-card/80 text-ink-muted",
+                              : "bg-muted/50 text-ink-muted",
                         )}
                       >
                         <strong className="font-mono">[{opt.id}] </strong>
@@ -379,7 +386,7 @@ function ListeningTrackCard({
 
       {/* Pie del bloque Listening */}
       {mode === "study" ? (
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line/80 pt-4">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line/65 pt-4">
           {isSubmitted ? (
             <div className="w-full space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -391,7 +398,7 @@ function ListeningTrackCard({
                   Aciertos: {correctInItemCount} / {item.questions.length}
                 </Badge>
               </div>
-              <div className="flex items-start gap-2 rounded-xl border border-brand/20 bg-brand-soft/45 p-3.5 text-xs leading-relaxed text-ink">
+              <div className="flex items-start gap-2 rounded-2xl bg-brand-soft/45 p-3.5 text-xs leading-relaxed text-ink">
                 <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
                 <p>
                   <strong className="font-semibold text-brand">Clave del audio: </strong>
@@ -407,7 +414,7 @@ function ListeningTrackCard({
               <button
                 type="button"
                 onClick={onSubmitBlock}
-                className="ocean-primary-btn inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
+                className="ocean-primary-btn inline-flex min-h-10 items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold"
               >
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                 <span>Enviar respuestas y ver transcripción</span>
@@ -416,7 +423,7 @@ function ListeningTrackCard({
           )}
         </div>
       ) : mode === "mock_review" ? (
-        <div className="mt-4 flex items-start gap-2 rounded-xl border border-brand/20 bg-brand-soft/45 p-3.5 text-xs leading-relaxed text-ink">
+        <div className="mt-4 flex items-start gap-2 rounded-2xl bg-brand-soft/45 p-3.5 text-xs leading-relaxed text-ink">
           <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
           <p>
             <strong className="font-semibold text-brand">Clave del audio: </strong>
@@ -482,7 +489,7 @@ export function ListeningRunner({
             mode="study"
             className="flex-1"
           />
-          <div className="ocean-card flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold tabular-nums">
+          <div className="flex items-center gap-2 rounded-2xl bg-muted/60 px-4 py-2.5 text-xs font-semibold tabular-nums text-ink">
             <span>
               Respondidas: {answeredCount} / {totalQuestions}
             </span>
@@ -517,7 +524,7 @@ export function ListeningRunner({
           <button
             type="button"
             onClick={handleSubmitAllItems}
-            className="ocean-primary-btn inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
+            className="ocean-primary-btn inline-flex min-h-10 items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold"
           >
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
             <span>Enviar todo Listening</span>

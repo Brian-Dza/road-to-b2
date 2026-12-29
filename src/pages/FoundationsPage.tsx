@@ -476,7 +476,18 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                               onChange={() => handleSelectDiagAnswer(question.id, opt.id)}
                               className="visually-hidden"
                             />
-                            <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted/80 font-mono text-xs font-bold">
+                            <span
+                              className={cn(
+                                "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold transition-colors",
+                                isAnswered && isRight
+                                  ? "bg-ok-fg text-on-brand"
+                                  : isAnswered && isChosen && !isRight
+                                    ? "bg-err-fg text-on-brand"
+                                    : isChosen
+                                      ? "bg-brand text-on-brand"
+                                      : "bg-muted/85 text-ink-muted",
+                              )}
+                            >
                               {opt.id}
                             </span>
                             <span lang="en">{opt.text}</span>
@@ -575,8 +586,11 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
 
       {/* PANEL 2: TEMAS DE REPASO */}
       <div role="tabpanel" aria-labelledby={capsulesTabId} hidden={activeTab !== "capsules"}>
-        <div className="space-y-6">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 lg:grid-cols-[276px_minmax(0,1fr)] lg:items-start">
+          <aside
+            aria-label="Lista de temas de repaso"
+            className="ocean-card overflow-hidden rounded-2xl divide-y divide-line/55 lg:sticky lg:top-24"
+          >
             {modules.map((mod) => {
               const modStatus = getFoundationStatus(mod.id);
               const isSelected = activeModule?.id === mod.id;
@@ -588,29 +602,43 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                   key={mod.id}
                   type="button"
                   onClick={() => handleOpenCapsule(mod.id)}
+                  aria-current={isSelected ? "true" : undefined}
                   className={cn(
-                    "ocean-card-interactive flex flex-col justify-between rounded-2xl p-4 text-left",
-                    isSelected ? "bg-brand-soft/45 ring-1 ring-brand/40" : "",
+                    "flex w-full flex-col gap-2 px-4 py-3.5 text-left transition-colors",
+                    isSelected
+                      ? "bg-brand-soft/65 shadow-[inset_3px_0_0_0_var(--brand-accent)]"
+                      : "hover:bg-muted/45",
                   )}
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5">
-                        <Badge variant="default">{mod.cefrLevel}</Badge>
-                        {isRecommended ? <Badge variant="warning">Sugerido</Badge> : null}
-                      </div>
-                      <StatusBadge status={modStatus} />
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={cn(
+                          "text-[11px] font-semibold",
+                          isSelected ? "text-brand" : "text-ink-muted",
+                        )}
+                      >
+                        {mod.cefrLevel}
+                      </span>
+                      {isRecommended ? <Badge variant="warning">Sugerido</Badge> : null}
                     </div>
-                    <h2 className="mt-2.5 text-sm font-bold text-ink">{friendly.titleEs}</h2>
-                    <p className="mt-1 text-xs leading-snug text-ink-muted">{friendly.summaryEs}</p>
+                    <StatusBadge status={modStatus} />
                   </div>
-                  <p className="mt-3 text-[11px] font-medium text-ink-muted tabular-nums">
+                  <h2
+                    className={cn(
+                      "text-xs leading-snug sm:text-sm",
+                      isSelected ? "font-semibold text-ink" : "font-medium text-ink",
+                    )}
+                  >
+                    {friendly.titleEs}
+                  </h2>
+                  <p className="text-[11px] text-ink-muted tabular-nums">
                     {mod.estimatedMinutes} min
                   </p>
                 </button>
               );
             })}
-          </div>
+          </aside>
 
           {activeModule && activeFriendly ? (
             <article className="ocean-card space-y-6 rounded-3xl p-6 sm:p-8">
@@ -623,7 +651,7 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                       <Badge variant="warning">Sugerido por tu diagnóstico</Badge>
                     ) : null}
                   </div>
-                  <h2 className="mt-2 text-xl font-bold text-ink">{activeFriendly.titleEs}</h2>
+                  <h2 className="mt-2 text-xl font-semibold text-ink">{activeFriendly.titleEs}</h2>
                   <p className="mt-1 text-sm text-ink-muted">{activeFriendly.summaryEs}</p>
                 </div>
 
@@ -776,7 +804,18 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                                         }
                                         className="visually-hidden"
                                       />
-                                      <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted/80 font-mono text-xs font-bold">
+                                      <span
+                                        className={cn(
+                                          "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold transition-colors",
+                                          showFeedback && selected !== undefined && isRight
+                                            ? "bg-ok-fg text-on-brand"
+                                            : showFeedback && isChosen && !isRight
+                                              ? "bg-err-fg text-on-brand"
+                                              : isChosen
+                                                ? "bg-brand text-on-brand"
+                                                : "bg-muted/85 text-ink-muted",
+                                        )}
+                                      >
                                         {opt.id}
                                       </span>
                                       <span lang="en">{opt.text}</span>
@@ -862,6 +901,50 @@ export function FoundationsPage({ initialModuleId }: FoundationsPageProps) {
                   );
                 })()}
               </div>
+
+              {(() => {
+                const modIdx = modules.findIndex((m) => m.id === activeModule.id);
+                const prevMod = modIdx > 0 ? modules[modIdx - 1] : undefined;
+                const nextMod =
+                  modIdx >= 0 && modIdx < modules.length - 1 ? modules[modIdx + 1] : undefined;
+                return (
+                  <nav
+                    aria-label="Navegar entre temas de repaso"
+                    className="flex flex-wrap items-center justify-between gap-3 border-t border-line/65 pt-5"
+                  >
+                    <div>
+                      {prevMod ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleOpenCapsule(prevMod.id);
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          }}
+                          className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-muted/70 px-4 py-2 text-xs font-semibold text-ink transition-colors hover:bg-brand-soft hover:text-brand"
+                        >
+                          <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                          <span>Tema anterior ({prevMod.cefrLevel})</span>
+                        </button>
+                      ) : null}
+                    </div>
+                    <div>
+                      {nextMod ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleOpenCapsule(nextMod.id);
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                          }}
+                          className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-brand-soft px-4 py-2 text-xs font-semibold text-brand transition-colors hover:bg-brand hover:text-on-brand"
+                        >
+                          <span>Siguiente tema ({nextMod.cefrLevel})</span>
+                          <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        </button>
+                      ) : null}
+                    </div>
+                  </nav>
+                );
+              })()}
             </article>
           ) : null}
         </div>

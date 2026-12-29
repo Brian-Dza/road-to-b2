@@ -238,7 +238,7 @@ function MockExamRunnerSession({
 
     return (
       <div className="space-y-6">
-        <section className="ocean-header-glass sticky top-16 z-20 rounded-2xl border border-brand/25 p-4 shadow-md">
+        <section className="ocean-header-glass sticky top-[61px] z-20 rounded-2xl border border-line/70 px-4 py-3 shadow-sm">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
@@ -252,12 +252,12 @@ function MockExamRunnerSession({
                   <span
                     key={sk.skill}
                     className={cn(
-                      "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+                      "rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors",
                       idx === sectionIndex
-                        ? "bg-brand text-on-brand"
+                        ? "bg-brand font-semibold text-on-brand"
                         : idx < sectionIndex
                           ? "bg-ok-bg text-ok-fg"
-                          : "bg-muted text-ink-muted",
+                          : "bg-muted/80 text-ink-muted",
                     )}
                   >
                     {idx + 1}. {sk.shortCode}
@@ -547,7 +547,7 @@ export function MockExamPage({ activeMockExamId, onOpenSettings }: MockExamPageP
           return (
             <article
               key={spec.id}
-              className="ocean-card flex flex-col justify-between rounded-3xl p-6 sm:p-7"
+              className="ocean-card-interactive flex flex-col justify-between rounded-3xl p-6 sm:p-7"
             >
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -566,7 +566,7 @@ export function MockExamPage({ activeMockExamId, onOpenSettings }: MockExamPageP
                   )}
                 </div>
 
-                <h2 className="mt-3 text-lg font-bold text-ink">{spec.labelEs}</h2>
+                <h2 className="mt-3 text-lg font-semibold text-ink">{spec.labelEs}</h2>
                 <p className="mt-2 text-xs leading-relaxed text-ink-muted">{spec.descriptionEs}</p>
 
                 <p className="mt-4 text-[11px] font-medium text-ink-muted tabular-nums">
@@ -595,7 +595,7 @@ export function MockExamPage({ activeMockExamId, onOpenSettings }: MockExamPageP
       </div>
 
       <section className="space-y-4">
-        <h2 className="text-base font-bold text-ink">
+        <h2 className="text-base font-semibold text-ink">
           Historial de simulacros ({progress.mockAttempts.length})
         </h2>
 
@@ -604,7 +604,7 @@ export function MockExamPage({ activeMockExamId, onOpenSettings }: MockExamPageP
             Todavía no has completado ningún simulacro. Aquí aparecerán tus resultados.
           </p>
         ) : (
-          <div className="ocean-card overflow-hidden rounded-3xl divide-y divide-line/60">
+          <div className="ocean-card overflow-hidden rounded-3xl divide-y divide-line/55">
             {[...progress.mockAttempts].reverse().map((attempt) => {
               const spec = OFFICIAL_MOCK_SPECS.find((s) => s.id === attempt.mockExamId);
               const formattedDate = new Date(attempt.completedAtIso).toLocaleString("es-ES", {
@@ -615,7 +615,7 @@ export function MockExamPage({ activeMockExamId, onOpenSettings }: MockExamPageP
               return (
                 <div
                   key={`${attempt.mockExamId}-${attempt.completedAtIso}`}
-                  className="flex flex-wrap items-center justify-between gap-4 px-6 py-4"
+                  className="flex flex-wrap items-center justify-between gap-4 px-6 py-4 transition-colors hover:bg-muted/35"
                 >
                   <div>
                     <div className="flex flex-wrap items-center gap-2">

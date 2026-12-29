@@ -1,31 +1,31 @@
 @import "tailwindcss";
 
 :root {
-  /* Light Deep Ocean — Calm, airy sea-mist & deep coastal palette */
-  --surface-canvas-light: #f6fafc;
+  /* Light Deep Ocean — Clean porcelain-mist & calm coastal palette */
+  --surface-canvas-light: #f8fafb;
   --surface-canvas-dark: #071522;
   --surface-card-light: #ffffff;
-  --surface-card-dark: #0d2033;
-  --surface-muted-light: #eef5f9;
-  --surface-muted-dark: #132c44;
+  --surface-card-dark: #0c1d2e;
+  --surface-muted-light: #f1f5f8;
+  --surface-muted-dark: #13283d;
 
-  --text-primary-light: #102a3c;
+  --text-primary-light: #0f2433;
   --text-primary-dark: #ecf5fa;
-  --text-muted-light: #526e82;
+  --text-muted-light: #5a7184;
   --text-muted-dark: #9ebdd1;
 
-  --border-subtle-light: #dde9f0;
-  --border-subtle-dark: #1b3852;
-  --border-strong-light: #9ab8c9;
+  --border-subtle-light: #e4edf2;
+  --border-subtle-dark: #1a354d;
+  --border-strong-light: #a8c0cf;
   --border-strong-dark: #437091;
 
-  --brand-accent-light: #0e6280;
+  --brand-accent-light: #0c6887;
   --brand-accent-dark: #4cc9e8;
-  --brand-accent-hover-light: #0a4c64;
+  --brand-accent-hover-light: #09526b;
   --brand-accent-hover-dark: #7ad9f0;
   --brand-on-accent-light: #ffffff;
   --brand-on-accent-dark: #061826;
-  --brand-soft-light: #e5f3f8;
+  --brand-soft-light: #e8f4f8;
   --brand-soft-dark: #103249;
 
   --hero-glow-1-light: rgb(14 116 144 / 0.08);
@@ -241,7 +241,7 @@
   }
 
   accent-color: var(--brand-accent);
-  scroll-padding-top: 5.5rem;
+  scroll-padding-top: 8.5rem;
 }
 
 @theme inline {
@@ -293,6 +293,10 @@ summary,
   outline-offset: 2px;
 }
 
+.quick-jump-input:focus-visible {
+  outline: none;
+}
+
 /* Non-color autofill ring indicator without layout shift (modern-web-guidance: autofill-highlight-inputs) */
 input:is(:autofill, :-webkit-autofill) {
   box-shadow: inset 0 0 0 2px var(--brand-accent);
@@ -333,9 +337,11 @@ progress::-moz-progress-bar {
 }
 
 .ocean-header-glass {
-  background-color: color-mix(in srgb, var(--surface-canvas) 84%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background-color: var(--surface-canvas);
+}
+
+.ocean-subnav-glass {
+  background-color: var(--surface-canvas);
 }
 
 .ocean-brand-tile {
@@ -350,61 +356,113 @@ progress::-moz-progress-bar {
 
 .ocean-card {
   background-color: var(--surface-card);
-  border: 1px solid color-mix(in srgb, var(--border-subtle) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border-subtle) 75%, transparent);
   box-shadow:
     0 1px 2px var(--shadow-tint-soft),
-    0 8px 24px -18px var(--shadow-tint);
+    0 10px 26px -22px var(--shadow-tint);
 }
 
 .ocean-card-interactive {
   background-color: var(--surface-card);
-  border: 1px solid color-mix(in srgb, var(--border-subtle) 80%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border-subtle) 75%, transparent);
   box-shadow:
     0 1px 2px var(--shadow-tint-soft),
-    0 8px 20px -18px var(--shadow-tint);
+    0 8px 22px -20px var(--shadow-tint);
   transition:
-    border-color 180ms ease,
-    box-shadow 180ms ease,
-    transform 180ms ease;
+    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ocean-card-interactive:hover {
-  border-color: color-mix(in srgb, var(--brand-accent) 32%, var(--border-subtle));
+  border-color: color-mix(in srgb, var(--brand-accent) 28%, var(--border-subtle));
   box-shadow:
     0 4px 12px var(--shadow-tint-soft),
-    0 16px 30px -20px var(--shadow-tint);
+    0 18px 32px -22px var(--shadow-tint);
   transform: translateY(-1px);
 }
 
 .ocean-feature-band {
   background: linear-gradient(
     135deg,
-    color-mix(in srgb, var(--brand-soft) 78%, var(--surface-card)) 0%,
+    color-mix(in srgb, var(--brand-soft) 52%, var(--surface-card)) 0%,
     var(--surface-card) 100%
   );
-  border: 1px solid color-mix(in srgb, var(--brand-accent) 18%, var(--border-subtle));
+  border: 1px solid color-mix(in srgb, var(--brand-accent) 14%, var(--border-subtle));
   box-shadow:
     0 1px 2px var(--shadow-tint-soft),
-    0 12px 28px -20px var(--shadow-tint);
+    0 14px 30px -24px var(--shadow-tint);
 }
 
 .ocean-primary-btn {
   background-color: var(--brand-accent);
   color: var(--brand-on-accent);
-  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--brand-accent) 55%, transparent);
+  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--brand-accent) 52%, transparent);
   transition:
-    background-color 160ms ease,
-    box-shadow 160ms ease,
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
     transform 120ms ease;
 }
 
 .ocean-primary-btn:hover:not(:disabled) {
   background-color: var(--brand-accent-hover);
-  box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--brand-accent) 72%, transparent);
+  box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--brand-accent) 68%, transparent);
 }
 
 .ocean-primary-btn:active:not(:disabled) {
   transform: translateY(0.5px);
+}
+
+/* Subtle custom scrollbars for reading passages, dialogs, and horizontal tab rails */
+.subtle-scrollbar,
+dialog > div {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--border-strong) 55%, transparent) transparent;
+}
+
+/* CSP-safe route and modal entrance animations */
+@keyframes viewFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dialogEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.view-enter {
+  animation: viewFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+dialog[open] {
+  animation: dialogEnter 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-enter,
+  dialog[open] {
+    animation: none;
+  }
+  .ocean-card-interactive,
+  .ocean-primary-btn {
+    transition: none;
+  }
+  .ocean-card-interactive:hover {
+    transform: none;
+  }
 }
 
 /* Below-the-fold rendering optimization paired with intrinsic size (modern-web-guidance: defer-rendering-heavy-content) */
@@ -452,8 +510,8 @@ dialog::backdrop {
   &::after {
     content: "";
     position: absolute;
-    inset: auto 0.5rem 0;
-    height: 3px;
+    inset: auto 0.75rem 0;
+    height: 2px;
     border-radius: 9999px 9999px 0 0;
     background-color: var(--brand-accent);
   }

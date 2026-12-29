@@ -233,7 +233,7 @@ export function VocabularyPage({ initialDayFilter, onOpenSettings }: VocabularyP
 
   const deckScopeKey = `${deckPreset}-${deckCefr}-${deckDay}`;
   const selectClass =
-    "min-h-10 rounded-xl border border-line bg-card px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-line-strong focus:border-brand";
+    "min-h-10 rounded-full bg-muted/65 px-3.5 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-muted focus:bg-card focus:outline-none";
 
   return (
     <div className="mx-auto max-w-5xl space-y-8">
@@ -244,7 +244,7 @@ export function VocabularyPage({ initialDayFilter, onOpenSettings }: VocabularyP
             <p className="text-xs font-semibold uppercase tracking-widest text-brand">
               Niveles A1 a C2
             </p>
-            <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
               Vocabulario
             </h1>
             <p className="mt-1.5 text-sm text-ink-muted">
@@ -420,7 +420,7 @@ export function VocabularyPage({ initialDayFilter, onOpenSettings }: VocabularyP
                     spellCheck={false}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Buscar palabra..."
-                    className="min-h-10 w-full rounded-xl border border-line bg-card py-1.5 pr-3 pl-9 text-xs text-ink transition-colors hover:border-line-strong focus:border-brand"
+                    className="min-h-10 w-full rounded-full bg-muted/65 py-1.5 pr-3 pl-9 text-xs text-ink placeholder:text-ink-muted transition-colors hover:bg-muted focus:bg-card focus:outline-none"
                   />
                 </div>
 
@@ -546,7 +546,7 @@ export function VocabularyPage({ initialDayFilter, onOpenSettings }: VocabularyP
                     <article
                       key={item.id}
                       aria-labelledby={`explorer-vocab-${item.id}`}
-                      className="ocean-card flex min-w-0 flex-col justify-between rounded-2xl p-5"
+                      className="ocean-card-interactive flex min-w-0 flex-col justify-between rounded-2xl p-5"
                     >
                       <div className="min-w-0 space-y-3">
                         <div className="flex items-center justify-between gap-2 text-xs text-ink-muted">

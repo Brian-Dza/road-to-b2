@@ -143,6 +143,9 @@ test.describe("Road to B2 — Verificación E2E Integral en Chromium Real", () =
     ).toBeVisible();
     await expect(page.getByText("Regla esencial")).toBeVisible();
     await expect(page.getByText("Cómo te ayuda en el examen")).toBeVisible();
+    await page.screenshot({
+      path: join(WALKTHROUGH_SCREENSHOT_DIR, "screenshot-foundations-detail.png"),
+    });
 
     // Responder micro-quiz de la cápsula
     await page
@@ -220,6 +223,18 @@ test.describe("Road to B2 — Verificación E2E Integral en Chromium Real", () =
       path: join(WALKTHROUGH_SCREENSHOT_DIR, "screenshot-dashboard.png"),
     });
 
+    // Probar paleta rápida (Ir rápido) y cerrar con Escape
+    await page.getByRole("button", { name: "Ir rápido" }).click();
+    const quickJumpDialog = page.locator("dialog[open]");
+    await expect(quickJumpDialog).toBeVisible();
+    await quickJumpDialog.getByPlaceholder(/Ir a un día/).fill("simulacro");
+    await expect(quickJumpDialog.getByText("Simulacro Intermedio #1 (Día 8)")).toBeVisible();
+    await page.screenshot({
+      path: join(WALKTHROUGH_SCREENSHOT_DIR, "screenshot-quick-jump.png"),
+    });
+    await page.keyboard.press("Escape");
+    await expect(quickJumpDialog).toHaveCount(0);
+
     // 2. Entrar al Día 1 y validar las 5 habilidades oficiales iTEP
     await page.getByRole("link", { name: "Estudiar Día 1", exact: true }).click();
     await expect(page).toHaveURL(/#\/day\/1$/);
@@ -260,7 +275,7 @@ test.describe("Road to B2 — Verificación E2E Integral en Chromium Real", () =
     expect(directMp3Res.headers()["content-type"]).toContain("audio/mpeg");
     expect((await directMp3Res.body()).byteLength).toBeGreaterThan(10_000);
 
-    await page.getByRole("tab", { name: /Listening/ }).click();
+    await page.getByRole("button", { name: "Siguiente: Listening" }).click();
 
     const firstTrackSection = page
       .locator("section", { hasText: "Reserve Desk Edition Discrepancy" })

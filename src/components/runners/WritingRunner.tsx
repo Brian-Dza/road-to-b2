@@ -365,7 +365,7 @@ function WritingTaskCard({
           {aiStatus === "error" && aiError ? (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-xl border border-err-border/45 bg-err-bg p-3.5 text-xs font-medium text-err-fg"
+              className="flex items-start gap-2 rounded-2xl bg-err-bg p-3.5 text-xs font-medium text-err-fg"
             >
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{aiError}</span>
@@ -374,11 +374,11 @@ function WritingTaskCard({
 
           {/* Reporte estructurado de Gemini */}
           {evaluation ? (
-            <div className="space-y-3 rounded-2xl border border-brand/25 bg-brand-soft/30 p-4">
+            <div className="space-y-3 rounded-2xl bg-brand-soft/45 p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Bot className="h-4 w-4 text-brand" aria-hidden="true" />
-                  <h4 className="text-sm font-bold text-ink">Comentarios de Gemini</h4>
+                  <h4 className="text-sm font-semibold text-ink">Comentarios de Gemini</h4>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge
@@ -411,7 +411,7 @@ function WritingTaskCard({
                     {evaluation.grammarCorrections.map((corr) => (
                       <div
                         key={`${task.id}-corr-${corr.original}-${corr.corrected}`}
-                        className="rounded-xl border border-line/80 bg-card p-3 text-xs"
+                        className="rounded-xl bg-card p-3 text-xs shadow-xs"
                       >
                         <p>
                           <span lang="en" className="line-through text-err-fg">
@@ -443,7 +443,7 @@ function WritingTaskCard({
           ) : null}
 
           {/* Checklist de autoevaluación B2 */}
-          <div className="rounded-2xl bg-muted/40 p-4">
+          <div className="rounded-2xl bg-muted/40 p-4 sm:p-5">
             <h4 className="text-xs font-semibold uppercase tracking-wide text-ink">
               Lista de revisión antes de terminar
             </h4>
@@ -478,7 +478,7 @@ function WritingTaskCard({
           </div>
 
           {/* Respuesta modelo B2 desplegable */}
-          <details className="rounded-2xl border border-line/80 bg-muted/35 p-4">
+          <details className="rounded-2xl bg-muted/40 p-4 sm:p-5">
             <summary className="cursor-pointer text-xs font-semibold text-ink">
               <span className="inline-flex items-center gap-2">
                 <FileText className="h-4 w-4 text-brand" aria-hidden="true" />
@@ -487,7 +487,7 @@ function WritingTaskCard({
             </summary>
             <div
               lang="en"
-              className="mt-3 whitespace-pre-line rounded-xl border border-line/80 bg-card p-4 text-sm leading-relaxed text-ink"
+              className="mt-3 whitespace-pre-line rounded-xl bg-card p-4 text-sm leading-relaxed text-ink shadow-xs"
             >
               {task.modelAnswerB2}
             </div>

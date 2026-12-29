@@ -138,7 +138,7 @@ export function StatusSelectControl({
   return (
     <div
       className={cn(
-        "inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-medium transition-colors",
+        "inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-medium transition-all hover:brightness-95 focus-within:ring-2 focus-within:ring-brand/35",
         meta.pillClassName,
         className,
       )}

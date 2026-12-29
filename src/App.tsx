@@ -1,11 +1,13 @@
 import { AlertTriangle, BookOpenCheck, RefreshCw } from "lucide-react";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AppHeader } from "@/components/layout/app-header.tsx";
+import { QuickJumpDialog } from "@/components/layout/quick-jump-dialog.tsx";
 import { SettingsDialog } from "@/components/layout/settings-dialog.tsx";
 import { ErrorBoundary } from "@/components/ui/error-boundary.tsx";
 import { AuthProvider, useAuth } from "@/context/auth-context.tsx";
 import { ProgressProvider, useProgress } from "@/context/progress-context.tsx";
 import { curriculumRegistry } from "@/data/curriculum-registry.ts";
+import { getFriendlyDayMeta, getFriendlyFoundationMeta } from "@/lib/friendly-labels.ts";
 import {
   type AppRoute,
   type AuthScreenMode,
@@ -23,44 +25,62 @@ import { VocabularyPage } from "@/pages/VocabularyPage.tsx";
 function computeDocumentTitle(route: AppRoute): string {
   switch (route.kind) {
     case "landing":
-      return "Road to B2 · Bootcamp Intensivo de 15 Días para iTEP Academic-Plus";
+      return "Road to B2 · Plan de 15 días para el examen iTEP";
     case "auth":
-      return route.mode === "signup"
-        ? "Crear Cuenta Personal | Road to B2 iTEP"
-        : "Iniciar Sesión | Road to B2 iTEP";
+      return route.mode === "signup" ? "Crear cuenta | Road to B2" : "Iniciar sesión | Road to B2";
     case "dashboard":
-      return "Roadmap 15 Días B2 | Road to B2 iTEP";
+      return "Tu plan de 15 días | Road to B2";
     case "foundations": {
       if (route.moduleId) {
         const mod = curriculumRegistry.foundationModules.find((m) => m.id === route.moduleId);
         if (mod) {
-          return `${mod.cefrLevel}: ${mod.title} | Cimientos Road to B2`;
+          const friendly = getFriendlyFoundationMeta(mod.id, mod.title, mod.subtitleEs);
+          return `${mod.cefrLevel}: ${friendly.titleEs} | Base A1–B1 · Road to B2`;
         }
       }
-      return "Cimientos A1–B1 y Diagnóstico | Road to B2 iTEP";
+      return "Base de inglés A1–B1 | Road to B2";
     }
     case "day": {
       const day = curriculumRegistry.roadmapDays.find((d) => d.dayNumber === route.dayNumber);
-      return day
-        ? `Día ${day.dayNumber}: ${day.title} | Road to B2 iTEP`
-        : `Día ${route.dayNumber} | Road to B2 iTEP`;
+      if (day) {
+        const friendly = getFriendlyDayMeta(day.dayNumber, day.title, day.subtitleEs);
+        return `Día ${day.dayNumber}: ${friendly.titleEs} | Road to B2`;
+      }
+      return `Día ${route.dayNumber} | Road to B2`;
     }
     case "mocks":
-      return "Simulacros Oficiales 80 min | Road to B2 iTEP";
+      return "Simulacros de 80 minutos | Road to B2";
     case "mock":
       return route.mockExamId === "mock-mid-day08"
-        ? "Simulacro Intermedio #1 (80 min) | Road to B2 iTEP"
-        : "Simulacro Final #2 (80 min) | Road to B2 iTEP";
+        ? "Simulacro Intermedio #1 (80 min) | Road to B2"
+        : "Simulacro Final #2 (80 min) | Road to B2";
     case "vocabulary":
       return route.dayFilter
-        ? `Día ${route.dayFilter} · Vocabulario Inteligente Byme Lenguage | Road to B2`
-        : "Vocabulario Inteligente · Byme Lenguage | Road to B2 iTEP";
+        ? `Vocabulario · Día ${route.dayFilter} | Road to B2`
+        : "Vocabulario | Road to B2";
+  }
+}
+
+function computeRouteTransitionKey(route: AppRoute): string {
+  switch (route.kind) {
+    case "day":
+      return `day-${route.dayNumber}`;
+    case "mock":
+      return `mock-${route.mockExamId}`;
+    case "foundations":
+      return "foundations";
+    case "vocabulary":
+      return `vocabulary-${route.dayFilter ?? "all"}`;
+    default:
+      return route.kind;
   }
 }
 
 function AuthenticatedWorkspace({ route }: { readonly route: AppRoute }) {
   const { recoveredFromCorruption } = useProgress();
   const settingsDialogRef = useRef<HTMLDialogElement | null>(null);
+  const quickJumpDialogRef = useRef<HTMLDialogElement | null>(null);
+  const [quickJumpOpenSignal, setQuickJumpOpenSignal] = useState<number>(0);
 
   const handleOpenSettings = useCallback(() => {
     const dialogEl = settingsDialogRef.current;
@@ -69,9 +89,44 @@ function AuthenticatedWorkspace({ route }: { readonly route: AppRoute }) {
     }
   }, []);
 
+  const handleOpenQuickJump = useCallback(() => {
+    const dialogEl = quickJumpDialogRef.current;
+    if (dialogEl && !dialogEl.open) {
+      dialogEl.showModal();
+      setQuickJumpOpenSignal((prev) => prev + 1);
+    }
+  }, []);
+
+  useEffect(() => {
+    const handleShortcut = (event: globalThis.KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        const openDialog = document.querySelector("dialog[open]");
+        if (openDialog && openDialog !== quickJumpDialogRef.current) {
+          return;
+        }
+        event.preventDefault();
+        if (openDialog === quickJumpDialogRef.current) {
+          quickJumpDialogRef.current?.close("shortcut");
+        } else {
+          handleOpenQuickJump();
+        }
+      }
+    };
+    window.addEventListener("keydown", handleShortcut);
+    return () => {
+      window.removeEventListener("keydown", handleShortcut);
+    };
+  }, [handleOpenQuickJump]);
+
+  const routeTransitionKey = computeRouteTransitionKey(route);
+
   return (
-    <div className="min-h-dvh bg-canvas text-ink">
-      <AppHeader route={route} onOpenSettings={handleOpenSettings} />
+    <div className="min-h-dvh bg-canvas pb-20 text-ink md:pb-0">
+      <AppHeader
+        route={route}
+        onOpenSettings={handleOpenSettings}
+        onOpenQuickJump={handleOpenQuickJump}
+      />
 
       <main
         id="main-content"
@@ -91,26 +146,37 @@ function AuthenticatedWorkspace({ route }: { readonly route: AppRoute }) {
           </div>
         ) : null}
 
-        {route.kind === "dashboard" ? <DashboardPage /> : null}
+        <div key={routeTransitionKey} className="view-enter">
+          {route.kind === "dashboard" ? <DashboardPage /> : null}
 
-        {route.kind === "foundations" ? <FoundationsPage initialModuleId={route.moduleId} /> : null}
+          {route.kind === "foundations" ? (
+            <FoundationsPage initialModuleId={route.moduleId} />
+          ) : null}
 
-        {route.kind === "day" ? (
-          <DayStudyPage dayNumber={route.dayNumber} onOpenSettings={handleOpenSettings} />
-        ) : null}
+          {route.kind === "day" ? (
+            <DayStudyPage
+              key={route.dayNumber}
+              dayNumber={route.dayNumber}
+              onOpenSettings={handleOpenSettings}
+            />
+          ) : null}
 
-        {route.kind === "mocks" ? <MockExamPage onOpenSettings={handleOpenSettings} /> : null}
+          {route.kind === "mocks" ? <MockExamPage onOpenSettings={handleOpenSettings} /> : null}
 
-        {route.kind === "mock" ? (
-          <MockExamPage activeMockExamId={route.mockExamId} onOpenSettings={handleOpenSettings} />
-        ) : null}
+          {route.kind === "mock" ? (
+            <MockExamPage activeMockExamId={route.mockExamId} onOpenSettings={handleOpenSettings} />
+          ) : null}
 
-        {route.kind === "vocabulary" ? (
-          <VocabularyPage initialDayFilter={route.dayFilter} onOpenSettings={handleOpenSettings} />
-        ) : null}
+          {route.kind === "vocabulary" ? (
+            <VocabularyPage
+              initialDayFilter={route.dayFilter}
+              onOpenSettings={handleOpenSettings}
+            />
+          ) : null}
+        </div>
       </main>
 
-      <footer className="mt-16 border-t border-line/60 py-6">
+      <footer className="mt-16 border-t border-line/60 py-6 pb-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 text-xs text-ink-muted sm:px-6 lg:px-8">
           <span>Road to B2 · Plan de 15 días para el examen iTEP</span>
           <span>Tu avance se guarda automáticamente</span>
@@ -118,6 +184,11 @@ function AuthenticatedWorkspace({ route }: { readonly route: AppRoute }) {
       </footer>
 
       <SettingsDialog dialogRef={settingsDialogRef} />
+      <QuickJumpDialog
+        dialogRef={quickJumpDialogRef}
+        openSignal={quickJumpOpenSignal}
+        onOpenSettings={handleOpenSettings}
+      />
     </div>
   );
 }

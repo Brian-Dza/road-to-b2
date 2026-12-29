@@ -144,7 +144,7 @@ export function DayVocabularyPanel({ day, onOpenSettings }: DayVocabularyPanelPr
               <article
                 key={item.id}
                 aria-labelledby={`day-vocab-card-${item.id}`}
-                className="ocean-card flex min-w-0 flex-col justify-between rounded-2xl p-5"
+                className="ocean-card-interactive flex min-w-0 flex-col justify-between rounded-2xl p-5"
               >
                 <div className="min-w-0 space-y-3">
                   <div className="flex items-center justify-between gap-2 text-xs text-ink-muted">
